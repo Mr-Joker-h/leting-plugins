@@ -1,18 +1,50 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T00:00:00Z",
+  "generatedAt": "2026-12-29T04:28:13Z",
   "plugins": [
     {
       "id": "com.leting.metadata.googlebooks",
       "name": "Google Books 元数据",
-      "summary": "Google Books 官方 Books API 元数据源（图书/小说），仅调用官方接口，支持可选 API Key。",
+      "summary": "Google Books 官方 Books API 元数据源（图书/小说）。仅调用官方文档化 HTTPS 接口，不抓取网页；支持配置 API Key 提升配额与出站代理。",
       "description": "Google Books 官方 Books API 元数据源（图书/小说）。仅调用官方文档化 HTTPS 接口，不抓取网页；支持配置 API Key 提升配额与出站代理。",
       "author": "Mr-Joker-h",
       "homepage": "https://github.com/Mr-Joker-h/leting-plugins/tree/main/plugins/metadata-googlebooks",
       "repo": "Mr-Joker-h/leting-plugins",
-      "tags": ["scraper", "metadata", "official", "googlebooks"],
-      "capabilities": ["scraper"],
-      "versions": []
+      "tags": [
+        "scraper",
+        "metadata",
+        "official",
+        "googlebooks"
+      ],
+      "capabilities": [
+        "scraper"
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "minHostVersion": "0.1.1",
+          "apiVersion": 1,
+          "releasedAt": "2026-12-29T04:28:13Z",
+          "notes": "Google Books 元数据 metadata-googlebooks-v1.0.0",
+          "assets": {
+            "linux/amd64": {
+              "url": "https://github.com/Mr-Joker-h/leting-plugins/releases/download/metadata-googlebooks-v1.0.0/leting-plugin-metadata-googlebooks_1.0.0_linux_amd64.tar.gz",
+              "size": 3212304,
+              "sha256": "654e10df9e872b83b84d0eaa3f7dc52a6890711729456d022045ede585f73e42"
+            },
+            "linux/arm64": {
+              "url": "https://github.com/Mr-Joker-h/leting-plugins/releases/download/metadata-googlebooks-v1.0.0/leting-plugin-metadata-googlebooks_1.0.0_linux_arm64.tar.gz",
+              "size": 2887496,
+              "sha256": "2730eff260849f9a130dc8f20cc0abd9a6f17130de55d14a45778c7b38182191"
+            },
+            "windows/amd64": {
+              "url": "https://github.com/Mr-Joker-h/leting-plugins/releases/download/metadata-googlebooks-v1.0.0/leting-plugin-metadata-googlebooks_1.0.0_windows_amd64.tar.gz",
+              "size": 3286849,
+              "sha256": "7b948c9752cbe56d4c709fcf8f85cc54b6a6055865d7b08f5523bf4a34a5e2c7"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "com.leting.metadata.openlibrary",
@@ -22,8 +54,15 @@
       "author": "Mr-Joker-h",
       "homepage": "https://github.com/Mr-Joker-h/leting-plugins/tree/main/plugins/metadata-openlibrary",
       "repo": "Mr-Joker-h/leting-plugins",
-      "tags": ["scraper", "metadata", "official", "openlibrary"],
-      "capabilities": ["scraper"],
+      "tags": [
+        "scraper",
+        "metadata",
+        "official",
+        "openlibrary"
+      ],
+      "capabilities": [
+        "scraper"
+      ],
       "versions": []
     },
     {
@@ -34,8 +73,15 @@
       "author": "Mr-Joker-h",
       "homepage": "https://github.com/Mr-Joker-h/leting-plugins/tree/main/plugins/metadata-bangumi",
       "repo": "Mr-Joker-h/leting-plugins",
-      "tags": ["scraper", "metadata", "official", "bangumi"],
-      "capabilities": ["scraper"],
+      "tags": [
+        "scraper",
+        "metadata",
+        "official",
+        "bangumi"
+      ],
+      "capabilities": [
+        "scraper"
+      ],
       "versions": []
     },
     {
@@ -46,8 +92,15 @@
       "author": "Mr-Joker-h",
       "homepage": "https://github.com/Mr-Joker-h/leting-plugins/tree/main/plugins/metadata-internetarchive",
       "repo": "Mr-Joker-h/leting-plugins",
-      "tags": ["scraper", "metadata", "official", "internetarchive"],
-      "capabilities": ["scraper"],
+      "tags": [
+        "scraper",
+        "metadata",
+        "official",
+        "internetarchive"
+      ],
+      "capabilities": [
+        "scraper"
+      ],
       "versions": []
     },
     {
@@ -58,8 +111,15 @@
       "author": "Mr-Joker-h",
       "homepage": "https://github.com/Mr-Joker-h/leting-plugins/tree/main/plugins/metadata-wikidata",
       "repo": "Mr-Joker-h/leting-plugins",
-      "tags": ["scraper", "metadata", "official", "wikidata"],
-      "capabilities": ["scraper"],
+      "tags": [
+        "scraper",
+        "metadata",
+        "official",
+        "wikidata"
+      ],
+      "capabilities": [
+        "scraper"
+      ],
       "versions": []
     }
   ]
