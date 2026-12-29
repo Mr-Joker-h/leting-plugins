@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "com.leting.metadata.bangumi",
+  "name": "Bangumi 元数据",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "description": "Bangumi（bgm.tv）官方 API v0 元数据源（图书/小说/轻小说）。仅调用官方文档化 HTTPS 接口，不抓取网页；支持配置个人访问令牌与出站代理。",
+  "author": "Mr-Joker-h",
+  "homepage": "https://github.com/Mr-Joker-h/leting-plugins/tree/main/plugins/metadata-bangumi",
+  "license": "MIT",
+  "minHostVersion": "0.1.1",
+  "binaryName": "leting-plugin-metadata-bangumi",
+  "capabilities": ["scraper"],
+  "provides": ["scraper.metadata"],
+  "consumes": [],
+  "events": { "subscribe": [] },
+  "permissions": ["config.own"],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "bangumiAccessToken": {
+        "type": "string",
+        "title": "Bangumi 访问令牌（可选）",
+        "format": "secret",
+        "description": "Bangumi 个人访问令牌；填写后以 Authorization: Bearer 发送，留空保存表示不修改"
+      },
+      "proxy": {
+        "type": "string",
+        "title": "出站代理（可选）",
+        "description": "支持 http://、https://、socks5:// 或 socks5h:// 地址，例如 http://127.0.0.1:7890",
+        "maxLength": 500
+      },
+      "timeoutSeconds": {
+        "type": "integer",
+        "title": "请求超时（秒）",
+        "description": "单次官方 API 请求超时时间",
+        "default": 10,
+        "minimum": 1,
+        "maximum": 120
+      }
+    }
+  },
+  "ui": {
+    "slots": [
+      {
+        "slot": "admin.settings.tab",
+        "id": "config",
+        "title": "Bangumi",
+        "type": "schema",
+        "schema": "config",
+        "description": "Bangumi 官方 API 配置",
+        "order": 32,
+        "authz": "admin"
+      }
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "com.leting.metadata.openlibrary",
+  "name": "Open Library 元数据",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "description": "Open Library（Internet Archive）官方 Search / Works / Authors API 元数据源，支持图书、小说与作者简介。仅调用官方文档化 HTTPS 接口，不抓取网页；官方接口无需 API Key，可填写联系邮箱用于 User-Agent。",
+  "author": "Mr-Joker-h",
+  "homepage": "https://github.com/Mr-Joker-h/leting-plugins/tree/main/plugins/metadata-openlibrary",
+  "license": "MIT",
+  "minHostVersion": "0.1.1",
+  "binaryName": "leting-plugin-metadata-openlibrary",
+  "capabilities": ["scraper"],
+  "provides": ["scraper.metadata"],
+  "consumes": [],
+  "events": { "subscribe": [] },
+  "permissions": ["config.own"],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "contactEmail": {
+        "type": "string",
+        "title": "联系邮箱（可选）",
+        "description": "Open Library 没有 API Key；此字段仅附加到 User-Agent 以便官方识别调用方",
+        "maxLength": 200
+      },
+      "proxy": {
+        "type": "string",
+        "title": "出站代理（可选）",
+        "description": "支持 http://、https://、socks5:// 或 socks5h:// 地址，例如 http://127.0.0.1:7890",
+        "maxLength": 500
+      },
+      "timeoutSeconds": {
+        "type": "integer",
+        "title": "请求超时（秒）",
+        "description": "单次官方 API 请求超时时间",
+        "default": 10,
+        "minimum": 1,
+        "maximum": 120
+      }
+    }
+  },
+  "ui": {
+    "slots": [
+      {
+        "slot": "admin.settings.tab",
+        "id": "config",
+        "title": "Open Library",
+        "type": "schema",
+        "schema": "config",
+        "description": "Open Library 官方 API 配置",
+        "order": 31,
+        "authz": "admin"
+      }
+    ]
+  }
+}

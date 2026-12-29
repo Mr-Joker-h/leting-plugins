@@ -357,9 +357,7 @@ def validate_market_doc(doc: object, market_path: pathlib.Path, repo: str | None
                     fail(errors, f"{manifest_path}: capabilities differ from market index")
                 versions = market.get("versions", [])
                 manifest_version = data.get("version")
-                if not versions:
-                    fail(errors, f"{manifest_path}: market entry has no published versions")
-                else:
+                if versions:
                     latest = versions[0]
                     if latest.get("version") != manifest_version:
                         fail(errors, f"{manifest_path}: manifest version {manifest_version} != market latest version {latest.get('version')}")

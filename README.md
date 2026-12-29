@@ -11,6 +11,20 @@
 
 个人私有插件库（刮削、AI 两个现有插件）位于 `Mr-Joker-h/leting-plugins-private`，使用与本文相同的契约。
 
+## 首方官方元数据插件（公开）
+
+每个数据源独立成插件，只调用官方文档化 HTTPS API（不抓取网页、不使用 Cookie），共享运行时 `internal/officialplugin`：
+
+| 插件 | 目录 | 插件 ID | Provider ID | 支持类型 | Key 配置 |
+|---|---|---|---|---|---|
+| Google Books 元数据 | `plugins/metadata-googlebooks/` | `com.leting.metadata.googlebooks` | `googlebooks` | book、novel | `googleBooksApiKey`（secret，可选） |
+| Open Library 元数据 | `plugins/metadata-openlibrary/` | `com.leting.metadata.openlibrary` | `openlibrary` | book、novel、author | 无 Key；`contactEmail`（可选） |
+| Bangumi 元数据 | `plugins/metadata-bangumi/` | `com.leting.metadata.bangumi` | `bangumi` | book、novel | `bangumiAccessToken`（secret，可选） |
+| Internet Archive 元数据 | `plugins/metadata-internetarchive/` | `com.leting.metadata.internetarchive` | `internetarchive` | book、novel | 无 Key；`contactEmail`（可选） |
+| Wikidata 人物元数据 | `plugins/metadata-wikidata/` | `com.leting.metadata.wikidata` | `wikidata` | author、narrator | 无 Key；`contactEmail`（可选） |
+
+通知插件（M2）与播客/RSS 插件（M3）的完整方案见主仓库 `F:\audio\docs\PLUGIN_ECOSYSTEM_PLAN.md`（随乐听主仓库发布）。
+
 ## 核心模式：一个仓库 = 一个市场源，索引列出多个插件
 
 乐听在后台添加一个 GitHub 仓库作为市场源后，只读取该仓库默认分支（`main`）根目录的 `leting-market.json`，再一次性展示其中 `plugins` 数组登记的全部插件；真正安装时按索引里的 GitHub Release 资产 URL 下载、校验 `size` 与 `sha256`、安全解包并启动独立插件进程。

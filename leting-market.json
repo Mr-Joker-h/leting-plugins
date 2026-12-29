@@ -1,5 +1,66 @@
 {
   "schemaVersion": 1,
   "generatedAt": "2026-12-29T00:00:00Z",
-  "plugins": []
+  "plugins": [
+    {
+      "id": "com.leting.metadata.googlebooks",
+      "name": "Google Books 元数据",
+      "summary": "Google Books 官方 Books API 元数据源（图书/小说），仅调用官方接口，支持可选 API Key。",
+      "description": "Google Books 官方 Books API 元数据源（图书/小说）。仅调用官方文档化 HTTPS 接口，不抓取网页；支持配置 API Key 提升配额与出站代理。",
+      "author": "Mr-Joker-h",
+      "homepage": "https://github.com/Mr-Joker-h/leting-plugins/tree/main/plugins/metadata-googlebooks",
+      "repo": "Mr-Joker-h/leting-plugins",
+      "tags": ["scraper", "metadata", "official", "googlebooks"],
+      "capabilities": ["scraper"],
+      "versions": []
+    },
+    {
+      "id": "com.leting.metadata.openlibrary",
+      "name": "Open Library 元数据",
+      "summary": "Open Library 官方 API 元数据源（图书/小说/作者），免费无 Key，可配置联系邮箱用于 User-Agent。",
+      "description": "Open Library（Internet Archive）官方 Search / Works / Authors API 元数据源，支持图书、小说与作者简介。仅调用官方文档化 HTTPS 接口，不抓取网页；官方接口无需 API Key，可填写联系邮箱用于 User-Agent。",
+      "author": "Mr-Joker-h",
+      "homepage": "https://github.com/Mr-Joker-h/leting-plugins/tree/main/plugins/metadata-openlibrary",
+      "repo": "Mr-Joker-h/leting-plugins",
+      "tags": ["scraper", "metadata", "official", "openlibrary"],
+      "capabilities": ["scraper"],
+      "versions": []
+    },
+    {
+      "id": "com.leting.metadata.bangumi",
+      "name": "Bangumi 元数据",
+      "summary": "Bangumi 官方 API v0 元数据源（图书/小说/轻小说），仅调用官方接口，支持可选访问令牌。",
+      "description": "Bangumi（bgm.tv）官方 API v0 元数据源（图书/小说/轻小说）。仅调用官方文档化 HTTPS 接口，不抓取网页；支持配置个人访问令牌与出站代理。",
+      "author": "Mr-Joker-h",
+      "homepage": "https://github.com/Mr-Joker-h/leting-plugins/tree/main/plugins/metadata-bangumi",
+      "repo": "Mr-Joker-h/leting-plugins",
+      "tags": ["scraper", "metadata", "official", "bangumi"],
+      "capabilities": ["scraper"],
+      "versions": []
+    },
+    {
+      "id": "com.leting.metadata.internetarchive",
+      "name": "Internet Archive 元数据",
+      "summary": "Internet Archive 官方 Advanced Search 元数据源（图书/小说，含公版条目），免费无 Key。",
+      "description": "Internet Archive 官方 Advanced Search 元数据源（图书/小说，覆盖公版图书与公版音频条目）。仅调用官方文档化 HTTPS 接口，不抓取网页；官方元数据检索无需 API Key，可填写联系邮箱用于 User-Agent。",
+      "author": "Mr-Joker-h",
+      "homepage": "https://github.com/Mr-Joker-h/leting-plugins/tree/main/plugins/metadata-internetarchive",
+      "repo": "Mr-Joker-h/leting-plugins",
+      "tags": ["scraper", "metadata", "official", "internetarchive"],
+      "capabilities": ["scraper"],
+      "versions": []
+    },
+    {
+      "id": "com.leting.metadata.wikidata",
+      "name": "Wikidata 人物元数据",
+      "summary": "Wikidata + Wikimedia 官方 API 人物元数据源（作者/演播者简介与头像），免费无 Key。",
+      "description": "Wikidata 官方 Action API + Wikimedia 官方 Wikipedia REST API 人物元数据源（作者/演播者简介与头像）。仅调用官方文档化 HTTPS 接口，不抓取网页；无需 API Key，可填写联系邮箱用于 User-Agent。",
+      "author": "Mr-Joker-h",
+      "homepage": "https://github.com/Mr-Joker-h/leting-plugins/tree/main/plugins/metadata-wikidata",
+      "repo": "Mr-Joker-h/leting-plugins",
+      "tags": ["scraper", "metadata", "official", "wikidata"],
+      "capabilities": ["scraper"],
+      "versions": []
+    }
+  ]
 }
