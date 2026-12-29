@@ -1,6 +1,6 @@
 # Open Library 元数据插件（com.leting.metadata.openlibrary）
 
-乐听首方公开元数据插件：仅调用 **Open Library（Internet Archive）官方 API**，提供图书/小说与作者元数据候选，不抓取网页。
+乐听首方公开元数据插件：仅调用 **Open Library（Internet Archive）官方 API**，提供图书/小说与作者元数据候选。
 
 - 插件 ID：`com.leting.metadata.openlibrary`
 - 二进制名：`leting-plugin-metadata-openlibrary`

@@ -399,7 +399,7 @@ Bridge 支持可选的 `X-Leting-Acting-User-Id: <用户ID>` 请求头：
 | `GET /classifications/options` | `classifications.read` | 返回分类词表（`genres`/`styles`/`tags` 可选项；有操作者时按其可见范围） |
 | `POST /classifications/validate` | `classifications.read` | body `{genres,styles,tags}`，校验并返回 `{ok:true,genres,styles,tags}`；有操作者时需 `admin` 或 `contentEdit` |
 | `GET /capabilities` | 任意有效插件 | 返回当前运行插件与其 `provides`：`{"plugins":[{"id":"...","provides":["..."]}]}` |
-| `GET /scrape/providers` | 任意有效插件 | 返回调用插件自身数据源的有效全局策略（`enabled/sortOrder/intervalSeconds/dailyLimit`，按 `sortOrder` 排序） |
+| `GET /scrape/providers` | 任意有效插件 | 返回调用插件自身数据源的有效全局策略（`enabled/sortOrder/intervalSeconds/dailyLimit` 等，按 `sortOrder` 降序，数值越大优先级越高） |
 | `POST /plugins/{pluginId}/rpc` | 调用方 `consumes` 包含目标 `provides` 中某项 | 跨插件可选能力调用，body `{method,params}`；深度 1（目标插件不能再次跨插件调用）；目标未运行/能力不匹配返回错误 |
 | `PATCH /settings/self` | `config.own` | 回写调用插件自己的配置：body `{"values":{字段:值}}`；仅允许 manifest `configSchema` 已声明字段；未知字段 400 `unknown_field`，校验失败 422 `validation_failed`；secret 字段用空串/`null` 清除；返回 `{"ok":true,"updated":["字段名"]}`，不回传值；不会再次推送 `/v1/config` |
 | `POST /audit` | 任意有效插件 | 插件写审计（body `{action,detail}`，禁止放敏感信息） |
@@ -480,7 +480,6 @@ Bridge 支持可选的 `X-Leting-Acting-User-Id: <用户ID>` 请求头：
 管理员的「插件 → 我的插件 → 设置」会打开插件设置弹层：
 
 - 插件贡献的 `admin.settings.tab` 槽位按 `order` 排序成为标签（schema 标签渲染表单，iframe 标签嵌入页面）；
-- 刮削能力插件还会自动追加宿主的「刮削数据源」标签（跨插件统一优先级/开关/间隔/每日上限）；
 - 插件没有任何 `admin.settings.tab` 槽位时回退显示 `configSchema` 通用表单。
 
 ---
@@ -495,7 +494,7 @@ Bridge 支持可选的 `X-Leting-Acting-User-Id: <用户ID>` 请求头：
   - `admin.settings.tab`（schema，`schema: "config"`，标题「平台凭据」）：凭据与超时/代理等配置。
   - `admin.settings.tab`（iframe，标题「自动刮削」）：自动刮削开关、日志、队列、Cookie 保活等页面。
   - **不要**声明实体刮削槽位（`book.detail.scrape` / `book.edit.scrape` / `novel.*.scrape` / `author.detail.panel` / `narrator.detail.panel` 由宿主统一聚合面板负责；AI 插件才使用人物/分类槽位）。
-- 不要实现自己的平台优先级全局 UI 作为唯一入口：宿主「刮削数据源」是跨插件权威策略；插件的自动刮削应读取宿主策略（见 8.4）。
+- 不要实现自己的平台优先级全局 UI 作为唯一入口：宿主「系统设置 → 刮削设置 → 平台策略」是跨插件权威策略；插件的自动刮削应读取宿主策略（见 8.4）。
 
 ### 8.2 必需 RPC：`scraper.providers.list`
 
@@ -522,6 +521,7 @@ Bridge 支持可选的 `X-Leting-Acting-User-Id: <用户ID>` 请求头：
 - `id` 仅插件内唯一、小写字母数字/下划线/连字符；宿主全局 key 为 `<pluginId>/<providerId>`，不同插件可使用相同 `id`（如都提供 `ximalaya`）。
 - `kinds` 是该平台实际支持的实体类型（`book`/`novel`/`author`/`narrator`）；宿主据此在对应类型的手动刮削里筛选和排序。
 - `label` 用于前端平台 Tab（如「喜马拉雅」「懒人听书」）。
+- 可选 `defaultIntervalSeconds`（1-86400）与 `defaultDailyLimit`（1-100000）声明该平台推荐默认限流值；未声明时宿主按平台 ID 使用内置推荐值，未知平台回退 5 秒 / 1000 次。
 
 ### 8.3 必需 RPC：`scraper.candidates.search`
 
@@ -592,9 +592,9 @@ Bridge 支持可选的 `X-Leting-Acting-User-Id: <用户ID>` 请求头：
   ```
   返回调用方插件自身 provider 的有效策略列表：
   ```json
-  {"providers":[{"pluginId":"com.example.scraper","providerId":"ximalaya","label":"喜马拉雅","kinds":["book","narrator"],"enabled":true,"sortOrder":10,"intervalSeconds":0,"dailyLimit":0}]}
+  {"providers":[{"pluginId":"com.example.scraper","providerId":"ximalaya","label":"喜马拉雅","kinds":["book","narrator"],"enabled":true,"sortOrder":10,"intervalSeconds":5,"dailyLimit":1200}]}
   ```
-  `enabled=false` 的平台不要调用；`sortOrder` 越小优先级越高；`intervalSeconds/dailyLimit` 为 0 表示使用插件本地默认。接口失败/404 时可回退插件本地策略（不能阻断刮削）。
+  `enabled=false` 的平台不要调用；`sortOrder` 越大优先级越高；`intervalSeconds/dailyLimit` 未自定义时返回宿主推荐默认值，插件按返回的正值执行。接口失败/404 时可回退插件本地策略（不能阻断刮削）。
 - 自动刮削配置建议提供（在 iframe 页面通过代理保存，也可放插件数据目录）：
   - 有声书（book）与文字小说（novel）各自独立的 `enabled`（定时自动刮削）与 `autoOnIngest`（扫描入库后入队）开关；
   - 定时间隔、平台策略（若仍保留本地 UI，应说明以宿主全局策略优先）、最大条目数等。

@@ -4,7 +4,7 @@
   "name": "Internet Archive 元数据",
   "version": "1.0.0",
   "apiVersion": 1,
-  "description": "Internet Archive 官方 Advanced Search 元数据源（图书/小说，覆盖公版图书与公版音频条目）。仅调用官方文档化 HTTPS 接口，不抓取网页；官方元数据检索无需 API Key，可填写联系邮箱用于 User-Agent。",
+  "description": "Internet Archive 官方 Advanced Search 元数据源（图书/小说，覆盖公版图书与公版音频条目）。仅调用官方文档化 HTTPS 接口；官方元数据检索无需 API Key，可填写联系邮箱用于 User-Agent。",
   "author": "Mr-Joker-h",
   "homepage": "https://github.com/Mr-Joker-h/leting-plugins/tree/main/plugins/metadata-internetarchive",
   "license": "MIT",

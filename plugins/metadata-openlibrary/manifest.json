@@ -4,7 +4,7 @@
   "name": "Open Library 元数据",
   "version": "1.0.0",
   "apiVersion": 1,
-  "description": "Open Library（Internet Archive）官方 Search / Works / Authors API 元数据源，支持图书、小说与作者简介。仅调用官方文档化 HTTPS 接口，不抓取网页；官方接口无需 API Key，可填写联系邮箱用于 User-Agent。",
+  "description": "Open Library（Internet Archive）官方 Search / Works / Authors API 元数据源，支持图书、小说与作者简介。仅调用官方文档化 HTTPS 接口；官方接口无需 API Key，可填写联系邮箱用于 User-Agent。",
   "author": "Mr-Joker-h",
   "homepage": "https://github.com/Mr-Joker-h/leting-plugins/tree/main/plugins/metadata-openlibrary",
   "license": "MIT",

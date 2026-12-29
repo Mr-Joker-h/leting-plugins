@@ -1,6 +1,6 @@
 # Bangumi 元数据插件（com.leting.metadata.bangumi）
 
-乐听首方公开元数据插件：仅调用 **Bangumi 官方 API v0**，提供图书/小说/轻小说元数据候选，不抓取网页。
+乐听首方公开元数据插件：仅调用 **Bangumi 官方 API v0**，提供图书/小说/轻小说元数据候选。
 
 - 插件 ID：`com.leting.metadata.bangumi`
 - 二进制名：`leting-plugin-metadata-bangumi`

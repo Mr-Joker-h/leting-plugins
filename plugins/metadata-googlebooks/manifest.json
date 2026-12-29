@@ -4,7 +4,7 @@
   "name": "Google Books 元数据",
   "version": "1.0.0",
   "apiVersion": 1,
-  "description": "Google Books 官方 Books API 元数据源（图书/小说）。仅调用官方文档化 HTTPS 接口，不抓取网页；支持配置 API Key 提升配额与出站代理。",
+  "description": "Google Books 官方 Books API 元数据源（图书/小说）。仅调用官方文档化 HTTPS 接口；支持配置 API Key 提升配额与出站代理。",
   "author": "Mr-Joker-h",
   "homepage": "https://github.com/Mr-Joker-h/leting-plugins/tree/main/plugins/metadata-googlebooks",
   "license": "MIT",

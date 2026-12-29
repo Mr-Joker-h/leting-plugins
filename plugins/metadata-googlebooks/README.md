@@ -1,6 +1,6 @@
 # Google Books 元数据插件（com.leting.metadata.googlebooks）
 
-乐听首方公开元数据插件：仅调用 **Google Books 官方 Books API v1**，提供图书/小说元数据候选，不抓取网页。
+乐听首方公开元数据插件：仅调用 **Google Books 官方 Books API v1**，提供图书/小说元数据候选。
 
 - 插件 ID：`com.leting.metadata.googlebooks`
 - 二进制名：`leting-plugin-metadata-googlebooks`

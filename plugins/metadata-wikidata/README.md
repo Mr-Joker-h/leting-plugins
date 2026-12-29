@@ -1,6 +1,6 @@
 # Wikidata 人物元数据插件（com.leting.metadata.wikidata）
 
-乐听首方公开元数据插件：仅调用 **Wikidata 官方 Action API** 与 **Wikimedia 官方 Wikipedia REST API**，提供作者/演播者简介与头像候选，不抓取网页。
+乐听首方公开元数据插件：仅调用 **Wikidata 官方 Action API** 与 **Wikimedia 官方 Wikipedia REST API**，提供作者/演播者简介与头像候选。
 
 - 插件 ID：`com.leting.metadata.wikidata`
 - 二进制名：`leting-plugin-metadata-wikidata`

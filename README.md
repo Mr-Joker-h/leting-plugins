@@ -13,7 +13,7 @@
 
 ## 首方官方元数据插件（公开）
 
-每个数据源独立成插件，只调用官方文档化 HTTPS API（不抓取网页、不使用 Cookie），共享运行时 `internal/officialplugin`：
+每个数据源独立成插件，仅调用官方文档化 HTTPS 接口（不使用 Cookie），共享运行时 `internal/officialplugin`：
 
 | 插件 | 目录 | 插件 ID | Provider ID | 支持类型 | Key 配置 |
 |---|---|---|---|---|---|

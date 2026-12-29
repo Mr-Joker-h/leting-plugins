@@ -4,7 +4,7 @@
   "name": "Wikidata 人物元数据",
   "version": "1.0.0",
   "apiVersion": 1,
-  "description": "Wikidata 官方 Action API + Wikimedia 官方 Wikipedia REST API 人物元数据源（作者/演播者简介与头像）。仅调用官方文档化 HTTPS 接口，不抓取网页；无需 API Key，可填写联系邮箱用于 User-Agent。",
+  "description": "Wikidata 官方 Action API + Wikimedia 官方 Wikipedia REST API 人物元数据源（作者/演播者简介与头像）。仅调用官方文档化 HTTPS 接口；无需 API Key，可填写联系邮箱用于 User-Agent。",
   "author": "Mr-Joker-h",
   "homepage": "https://github.com/Mr-Joker-h/leting-plugins/tree/main/plugins/metadata-wikidata",
   "license": "MIT",
