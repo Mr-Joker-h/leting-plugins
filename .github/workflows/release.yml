@@ -1,0 +1,169 @@
+name: Release Plugin
+
+on:
+  push:
+    tags:
+      - '*-v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.x'
+          cache: false
+
+      - name: Resolve plugin from tag
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          SLUG="${TAG%%-v*}"
+          VERSION="${TAG#*-v}"
+          if ! [[ "${SLUG}" =~ ^[a-z0-9][a-z0-9_-]*$ ]]; then
+            echo "invalid plugin slug derived from tag: ${TAG}" >&2
+            exit 1
+          fi
+          if ! [[ "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "invalid version derived from tag: ${TAG}" >&2
+            exit 1
+          fi
+          PLUGIN_DIR="plugins/${SLUG}"
+          if [ ! -f "${PLUGIN_DIR}/manifest.json" ]; then
+            echo "plugin directory or manifest not found: ${PLUGIN_DIR}" >&2
+            exit 1
+          fi
+          MANIFEST_VERSION="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1], encoding="utf-8"))["version"])' "${PLUGIN_DIR}/manifest.json")"
+          if [ "${MANIFEST_VERSION}" != "${VERSION}" ]; then
+            echo "manifest version ${MANIFEST_VERSION} does not match tag version ${VERSION}" >&2
+            exit 1
+          fi
+          BINARY_NAME="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1], encoding="utf-8"))["binaryName"])' "${PLUGIN_DIR}/manifest.json")"
+          PLUGIN_NAME="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1], encoding="utf-8"))["name"])' "${PLUGIN_DIR}/manifest.json")"
+          echo "slug=${SLUG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "binary_name=${BINARY_NAME}" >> "$GITHUB_OUTPUT"
+          echo "plugin_name=${PLUGIN_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Test and vet
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "plugins/${{ steps.meta.outputs.slug }}"
+          go test ./...
+          go vet ./...
+
+      - name: Build release archives
+        shell: bash
+        env:
+          SLUG: ${{ steps.meta.outputs.slug }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          BINARY_NAME: ${{ steps.meta.outputs.binary_name }}
+        run: |
+          set -euo pipefail
+          PLUGIN_DIR="plugins/${SLUG}"
+          cd "${PLUGIN_DIR}"
+          CMD_PKG="$(go list -f '{{.ImportPath}}' ./cmd/...)"
+          if [ "$(printf '%s\n' "${CMD_PKG}" | wc -l)" -ne 1 ]; then
+            echo "expected exactly one main package under ${PLUGIN_DIR}/cmd" >&2
+            exit 1
+          fi
+          cd "${GITHUB_WORKSPACE}"
+          rm -rf dist
+          mkdir -p dist
+          for target in linux/amd64 linux/arm64 windows/amd64; do
+            GOOS="${target%/*}"
+            GOARCH="${target#*/}"
+            EXT=""
+            if [ "${GOOS}" = "windows" ]; then
+              EXT=".exe"
+            fi
+            PKG="dist/pkg-${GOOS}-${GOARCH}"
+            rm -rf "${PKG}"
+            mkdir -p "${PKG}/bin/${GOOS}_${GOARCH}"
+            (
+              cd "${PLUGIN_DIR}"
+              CGO_ENABLED=0 GOOS="${GOOS}" GOARCH="${GOARCH}" \
+                go build -trimpath -ldflags="-s -w" \
+                -o "${GITHUB_WORKSPACE}/${PKG}/bin/${GOOS}_${GOARCH}/${BINARY_NAME}${EXT}" "${CMD_PKG}"
+            )
+            cp "${PLUGIN_DIR}/manifest.json" "${PKG}/"
+            if [ -f "${PLUGIN_DIR}/LICENSE" ]; then
+              cp "${PLUGIN_DIR}/LICENSE" "${PKG}/"
+            else
+              cp LICENSE "${PKG}/"
+            fi
+            TAR_ENTRIES=(manifest.json "bin/${GOOS}_${GOARCH}" LICENSE)
+            if [ -d "${PLUGIN_DIR}/web" ]; then
+              cp -R "${PLUGIN_DIR}/web" "${PKG}/web"
+              TAR_ENTRIES+=(web)
+            fi
+            ASSET="${BINARY_NAME}_${VERSION}_${GOOS}_${GOARCH}.tar.gz"
+            tar -czf "dist/${ASSET}" -C "${PKG}" "${TAR_ENTRIES[@]}"
+            rm -rf "${PKG}"
+          done
+          ls -lh dist/*.tar.gz
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLUG: ${{ steps.meta.outputs.slug }}
+          PLUGIN_NAME: ${{ steps.meta.outputs.plugin_name }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          assets=(dist/*.tar.gz)
+          if [ "${#assets[@]}" -ne 3 ]; then
+            echo "expected 3 release archives, found ${#assets[@]}" >&2
+            exit 1
+          fi
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" "${assets[@]}" --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" "${assets[@]}" \
+              --title "${PLUGIN_NAME} ${GITHUB_REF_NAME}" \
+              --notes "${PLUGIN_NAME} ${GITHUB_REF_NAME}（plugins/${SLUG}）。详见 leting-market.json。"
+          fi
+
+      - name: Update market index
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/update_market.py \
+            --slug "${{ steps.meta.outputs.slug }}" \
+            --tag "${GITHUB_REF_NAME}" \
+            --dist dist \
+            --repo "${GITHUB_REPOSITORY}"
+
+      - name: Commit and push market index
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git checkout -B main origin/main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add leting-market.json
+          if git diff --cached --quiet; then
+            echo "leting-market.json unchanged"
+            exit 0
+          fi
+          git commit -m "chore(market): publish ${GITHUB_REF_NAME}"
+          git push origin HEAD:main

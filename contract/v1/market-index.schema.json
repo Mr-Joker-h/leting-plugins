@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Mr-Joker-h/leting-plugins/contract/v1/market-index.schema.json",
+  "title": "LeTing Plugin Market Index v1 (leting-market.json)",
+  "type": "object",
+  "required": ["schemaVersion", "generatedAt", "plugins"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "generatedAt": { "type": "string", "maxLength": 64 },
+    "plugins": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "summary", "description", "author", "homepage", "repo", "versions"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "summary": { "type": "string", "maxLength": 500 },
+          "description": { "type": "string", "maxLength": 4096 },
+          "author": { "type": "string", "maxLength": 120 },
+          "homepage": { "type": "string", "maxLength": 500, "pattern": "^https?://" },
+          "icon": { "type": "string" },
+          "repo": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}$" },
+          "tags": {
+            "type": "array",
+            "maxItems": 20,
+            "items": { "type": "string", "maxLength": 32 }
+          },
+          "capabilities": {
+            "type": "array",
+            "items": { "enum": ["scraper", "ai"] }
+          },
+          "versions": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "required": ["version", "minHostVersion", "apiVersion", "releasedAt", "notes", "assets"],
+              "additionalProperties": false,
+              "properties": {
+                "version": { "type": "string", "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$" },
+                "minHostVersion": { "type": "string", "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$" },
+                "apiVersion": { "const": 1 },
+                "releasedAt": { "type": "string", "maxLength": 64 },
+                "notes": { "type": "string", "maxLength": 4096 },
+                "assets": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "linux/amd64": { "$ref": "#/$defs/asset" },
+                    "linux/arm64": { "$ref": "#/$defs/asset" },
+                    "windows/amd64": { "$ref": "#/$defs/asset" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "asset": {
+      "type": "object",
+      "required": ["url", "size", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https://github\\.com/[^/]+/[^/]+/releases/download/[^/]+/[^/]+$"
+        },
+        "size": { "type": "integer", "minimum": 1, "maximum": 104857600 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  }
+}

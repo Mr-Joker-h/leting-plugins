@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "com.example.template",
+  "name": "示例插件",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "description": "乐听插件最小模板：演示清单、配置、代理路由、iframe 页面与发布契约。",
+  "author": "example",
+  "homepage": "https://github.com/Mr-Joker-h/leting-plugins/tree/main/templates/plugin",
+  "license": "MIT",
+  "minHostVersion": "0.1.1",
+  "binaryName": "leting-plugin-template",
+  "capabilities": [],
+  "provides": [],
+  "consumes": [],
+  "events": {
+    "subscribe": []
+  },
+  "permissions": [
+    "config.own",
+    "ui.serve"
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "greeting": {
+        "type": "string",
+        "title": "问候语",
+        "description": "插件页面与 /plugin/hello 返回的问候语",
+        "default": "Hello, LeTing!",
+        "maxLength": 200
+      }
+    }
+  },
+  "ui": {
+    "slots": [
+      {
+        "slot": "admin.settings.tab",
+        "id": "template",
+        "title": "示例插件",
+        "type": "iframe",
+        "page": "panel/index.html",
+        "description": "调用插件代理路由并展示结果",
+        "order": 50,
+        "authz": "admin"
+      }
+    ],
+    "pages": [
+      {
+        "id": "panel",
+        "title": "示例插件",
+        "entry": "web/panel/index.html"
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="./panel.css">
+  <title>示例插件</title>
+</head>
+<body>
+  <main class="panel">
+    <h1>示例插件</h1>
+    <p class="hint">此页面通过宿主代理路由调用插件后端，不直接访问宿主会话接口。</p>
+    <button id="hello" type="button">调用 /plugin/hello</button>
+    <pre id="output" aria-live="polite"></pre>
+  </main>
+  <script src="./panel.js"></script>
+</body>
+</html>

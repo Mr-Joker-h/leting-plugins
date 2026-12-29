@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Mr-Joker-h/leting-plugins/contract/v1/manifest.schema.json",
+  "title": "LeTing Plugin Manifest v1",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "version", "apiVersion", "binaryName", "permissions"],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  },
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "version": { "type": "string", "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$" },
+    "apiVersion": { "const": 1 },
+    "description": { "type": "string", "maxLength": 4000 },
+    "author": { "type": "string", "maxLength": 120 },
+    "homepage": { "type": "string", "maxLength": 500, "pattern": "^https?://" },
+    "license": { "type": "string", "maxLength": 120 },
+    "minHostVersion": { "type": "string", "pattern": "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$" },
+    "binaryName": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$" },
+    "capabilities": {
+      "type": "array",
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": { "enum": ["scraper", "ai"] }
+    },
+    "provides": {
+      "type": "array",
+      "maxItems": 64,
+      "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,99}$" }
+    },
+    "consumes": {
+      "type": "array",
+      "maxItems": 64,
+      "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,99}$" }
+    },
+    "events": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "subscribe": {
+          "type": "array",
+          "maxItems": 100,
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9._-]{0,99}$" }
+        }
+      }
+    },
+    "permissions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "books.read",
+          "books.write",
+          "novels.read",
+          "novels.write",
+          "authors.read",
+          "authors.write",
+          "narrators.read",
+          "narrators.write",
+          "covers.write",
+          "classifications.read",
+          "config.own",
+          "ui.serve"
+        ]
+      }
+    },
+    "configSchema": { "type": "object" },
+    "ui": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "slots": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "required": ["slot", "id", "title", "type", "authz"],
+            "additionalProperties": false,
+            "properties": {
+              "slot": {
+                "enum": [
+                  "admin.settings.tab",
+                  "admin.settings.usage",
+                  "admin.nav.extra",
+                  "book.detail.scrape",
+                  "book.edit.scrape",
+                  "book.edit.classification",
+                  "novel.detail.scrape",
+                  "novel.edit.scrape",
+                  "novel.edit.classification",
+                  "author.detail.panel",
+                  "narrator.detail.panel"
+                ]
+              },
+              "id": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$" },
+              "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+              "type": { "enum": ["schema", "iframe"] },
+              "schema": { "type": "string" },
+              "page": { "type": "string", "pattern": "^[^/][^\\\\]*(?:\\.html)$" },
+              "description": { "type": "string" },
+              "order": { "type": "integer" },
+              "authz": { "enum": ["admin", "bookEditor", "contentEditor", "authenticated"] }
+            }
+          }
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "entry"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" },
+              "entry": { "type": "string", "pattern": "^web/.+\\.html$" }
+            }
+          }
+        },
+        "schemas": { "type": "object" }
+      }
+    }
+  }
+}
