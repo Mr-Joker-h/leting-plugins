@@ -39,7 +39,8 @@ leting-plugins/
 │  └─ README.md
 ├─ scripts/
 │  ├─ package.ps1              # 本地三平台打包
-│  ├─ update_market.py         # 按真实资产 size/sha256 回填索引
+│  ├─ update_market.py         # 按真实资产 size/sha256 回填索引并同步图标
+│  ├─ embed_icon.py            # 将 web/icon.svg 回填为市场索引 icon data URI
 │  └─ validate.py              # 契约校验
 ├─ contract/v1/                # JSON Schema
 ├─ sdk/go/                     # Go SDK（独立 go.mod）
@@ -53,7 +54,7 @@ leting-plugins/
 
 1. 复制 `templates/plugin` 到 `plugins/<slug>/`（或将模板作为独立仓库起点）。
 2. 按模板 README 修改模块路径、`manifest.json` 的 `id/name/version/binaryName/permissions` 与 `cmd/<binary>/main.go`。
-3. 在根目录 `leting-market.json` 登记插件元数据条目（`versions: []`，`repo` 必须为本仓库 `Mr-Joker-h/leting-plugins`）。
+3. 在根目录 `leting-market.json` 登记插件元数据条目（`versions: []`，`repo` 必须为本仓库 `Mr-Joker-h/leting-plugins`），并参考私有插件仓库 `leting-plugins-private` 的图标风格设计 `plugins/<slug>/web/icon.svg`，再用 `python scripts/embed_icon.py --slug <slug>` 回填 `icon` data URI（规范见 `docs/PLUGIN_DEVELOPMENT.md` 第 3.1.1 节）。
 4. 本地校验与测试：
 
 ```bash

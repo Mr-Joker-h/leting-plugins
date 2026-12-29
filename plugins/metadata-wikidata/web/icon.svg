@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Wikidata 人物元数据">
+  <defs>
+    <linearGradient id="wdbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1B2524"/>
+      <stop offset="1" stop-color="#101716"/>
+    </linearGradient>
+    <linearGradient id="wdgold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F0B76F"/>
+      <stop offset="1" stop-color="#E8A75D"/>
+    </linearGradient>
+    <radialGradient id="wdglow" cx="0.78" cy="0.2" r="0.65">
+      <stop offset="0" stop-color="#7FD8C8" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#7FD8C8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#wdbg)"/>
+  <rect x="5" y="5" width="118" height="118" rx="27" fill="url(#wdglow)"/>
+  <rect x="5.5" y="5.5" width="117" height="117" rx="26.5" fill="none" stroke="#7FD8C8" stroke-opacity="0.33" stroke-width="1.5"/>
+  <!-- knowledge graph links -->
+  <path d="M34 38L51 51M94 40L80 50M34 84L42 72M94 81L86 68" fill="none" stroke="#7FD8C8" stroke-opacity="0.6" stroke-width="3" stroke-linecap="round"/>
+  <!-- person -->
+  <circle cx="64" cy="48" r="13" fill="#F4EDE4"/>
+  <path d="M36 100c0-17 12-29 28-29s28 12 28 29z" fill="url(#wdgold)"/>
+  <!-- graph nodes -->
+  <circle cx="28" cy="33" r="7" fill="#7FD8C8"/>
+  <circle cx="100" cy="35" r="6.5" fill="#F4EDE4"/>
+  <circle cx="28" cy="88" r="6" fill="#E8A75D"/>
+  <circle cx="100" cy="86" r="5.5" fill="#7FD8C8"/>
+  <!-- sparkles -->
+  <path d="M64 18l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4L64 18z" fill="#FFE2AE" fill-opacity="0.92"/>
+  <path d="M102 62l1.8 4.4L108 68.2l-4.2 1.8L102 74.4l-1.8-4.4L96 68.2l4.2-1.8L102 62z" fill="#F0B76F" fill-opacity="0.88"/>
+  <circle cx="24" cy="60" r="2.4" fill="#E8A75D" fill-opacity="0.8"/>
+</svg>

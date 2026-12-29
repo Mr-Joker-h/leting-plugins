@@ -8,6 +8,7 @@ supported platforms, and inserts/replaces the matching version entry.
 from __future__ import annotations
 
 import argparse
+import base64
 import datetime
 import hashlib
 import json
@@ -17,6 +18,7 @@ import re
 
 PLATFORMS = (("linux", "amd64"), ("linux", "arm64"), ("windows", "amd64"))
 SEMVER_RE = re.compile(r"^\d{1,6}\.\d{1,6}\.\d{1,6}$")
+MAX_ICON_BYTES = 64 << 10
 
 
 def semver_key(value: str) -> tuple[int, ...]:
@@ -112,6 +114,14 @@ def main() -> None:
     plugin["description"] = manifest.get("description", plugin.get("description", ""))
     plugin["author"] = manifest.get("author", plugin.get("author", ""))
     plugin["capabilities"] = manifest.get("capabilities", plugin.get("capabilities", []))
+    icon_path = plugin_dir / "web" / "icon.svg"
+    if icon_path.is_file():
+        icon_raw = icon_path.read_bytes()
+        if not icon_raw or len(icon_raw) > MAX_ICON_BYTES:
+            raise SystemExit(f"invalid icon size: {icon_path}")
+        plugin["icon"] = (
+            "data:image/svg+xml;base64," + base64.b64encode(icon_raw).decode("ascii")
+        )
     doc["schemaVersion"] = 1
     doc["generatedAt"] = now
 

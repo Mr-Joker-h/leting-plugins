@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Bangumi 元数据">
+  <defs>
+    <linearGradient id="bmbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2B1E22"/>
+      <stop offset="1" stop-color="#151012"/>
+    </linearGradient>
+    <linearGradient id="bmaccent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F6A38D"/>
+      <stop offset="1" stop-color="#E8A75D"/>
+    </linearGradient>
+    <radialGradient id="bmglow" cx="0.78" cy="0.2" r="0.65">
+      <stop offset="0" stop-color="#F29A8A" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#F29A8A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bmbg)"/>
+  <rect x="5" y="5" width="118" height="118" rx="27" fill="url(#bmglow)"/>
+  <rect x="5.5" y="5.5" width="117" height="117" rx="26.5" fill="none" stroke="#F29A8A" stroke-opacity="0.33" stroke-width="1.5"/>
+  <!-- antenna -->
+  <path d="M46 26l18 12 18-12" fill="none" stroke="url(#bmaccent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="46" cy="26" r="3" fill="#FFE2AE"/>
+  <circle cx="82" cy="26" r="3" fill="#FFE2AE"/>
+  <!-- tv screen -->
+  <rect x="22" y="36" width="84" height="54" rx="14" fill="#181411" stroke="url(#bmaccent)" stroke-width="4.5"/>
+  <rect x="27" y="41" width="74" height="44" rx="10" fill="#221916" fill-opacity="0.85"/>
+  <path d="M57 50l22 13-22 13z" fill="url(#bmaccent)"/>
+  <path d="M88 41l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFE2AE" fill-opacity="0.95"/>
+  <!-- stand -->
+  <path d="M64 90v8" stroke="url(#bmaccent)" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M46 101h36" stroke="#F0B76F" stroke-width="5" stroke-linecap="round"/>
+  <!-- sparkles -->
+  <path d="M26 30l2.2 5.2L33 37.5l-4.8 2.3L26 45l-2.2-5.2L19 37.5l4.8-2.3L26 30z" fill="#F29A8A" fill-opacity="0.9"/>
+  <path d="M102 26l1.8 4.4L108 32.2l-4.2 1.8L102 38.4l-1.8-4.4L96 32.2l4.2-1.8L102 26z" fill="#F0B76F" fill-opacity="0.9"/>
+  <circle cx="102" cy="62" r="2.4" fill="#FFE2AE" fill-opacity="0.8"/>
+  <circle cx="26" cy="82" r="2.6" fill="#E8A75D" fill-opacity="0.8"/>
+</svg>

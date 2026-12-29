@@ -260,6 +260,17 @@ leting-plugins/                      # 市场源仓库根目录（公开库或�
 - 资产 URL 仅允许 `https`，域名为 GitHub 白名单（`github.com`、`objects.githubusercontent.com`、`release-assets.githubusercontent.com`、`github-releases.githubusercontent.com`），且路径必须指向**同一来源仓库**的 Release 资产。
 - `icon` 可选：采用内联 data URI（`data:image/svg+xml;base64,...` 或 `data:image/png;base64,...`，解码后 ≤64KB），不要使用外部图片 URL；非法图标会被忽略并回退首字母显示。
 
+### 3.1.1 插件图标规范（必须遵循）
+
+每次新增插件都必须设计专属图标，风格统一参考私有插件仓库 `Mr-Joker-h/leting-plugins-private` 中 `plugins/scraper/web/icon.svg` 与 `plugins/ai/web/icon.svg`：
+
+- 画布固定 `128×128` SVG（`viewBox="0 0 128 128"`），带 `role="img"` 与中文 `aria-label`；
+- 底板为 `x=4 y=4 width=120 height=120 rx=28` 的深色渐变圆角方形，叠加顶部柔和径向高光与 `1.5px` 同色系半透明描边；
+- 中心用简洁的几何化符号表现插件能力（如书本、TV、建筑、人物关系图），不使用文字；
+- 主色沿用暖棕橙体系 `#F4EDE4` / `#F0B76F` / `#E8A75D` / `#FFE2AE`，可按插件特性增加低饱和辅色（紫、青、蓝、珊瑚等），并搭配 1–3 个星芒或光点；
+- 需保证 48px 小尺寸下仍清晰可辨，不直接复制已有插件图案；
+- 源文件固定放在 `plugins/<slug>/web/icon.svg`，并使用 `python scripts/embed_icon.py --slug <slug>` 将内联 base64 data URI 回填到根目录 `leting-market.json` 对应条目的 `icon` 字段；发布时 `scripts/update_market.py` 也会自动从 `web/icon.svg` 同步。
+
 ### 3.2 安装包格式
 
 建议命名：`<binaryName>_<version>_<goos>_<goarch>.tar.gz`（三平台）。包内固定结构：
@@ -281,7 +292,7 @@ LICENSE
 2. 在插件目录执行 `go test ./...`、`go vet ./...`；
 3. 交叉编译三平台并打 `.tar.gz`；
 4. 创建 GitHub Release 并上传资产；
-5. 运行 `scripts/update_market.py` 计算实际资产的 `size` 与 `sha256`，读取 `minHostVersion`/`apiVersion`，更新 `main` 分支根目录 `leting-market.json` 中对应插件条目（保留历史版本、追加/替换当前版本、按语义版本降序、资产 URL 指向本仓库）并提交推送；
+5. 运行 `scripts/update_market.py` 计算实际资产的 `size` 与 `sha256`，读取 `minHostVersion`/`apiVersion`，更新 `main` 分支根目录 `leting-market.json` 中对应插件条目（保留历史版本、追加/替换当前版本、按语义版本降序、资产 URL 指向本仓库）；若存在 `plugins/<slug>/web/icon.svg`，会同步更新条目的 `icon` data URI，随后提交推送；
 6. 注意加 `permissions: contents: write`（创建 Release 与 push main）。
 
 同一时刻不要并发推送多个插件 tag（根索引写入存在竞争），应逐个发布并等待工作流完成后推送下一个 tag。
@@ -809,7 +820,7 @@ import plugin "github.com/Mr-Joker-h/leting-plugins/sdk/go"
    - 分别用管理员/书库编辑/普通用户/内容编辑账号验证权限矩阵与 `X-Leting-Acting-User-Id` 越权负向场景。
 4. **发布前 checklist**：
    - [ ] `manifest.json`：ID/name/version/apiVersion/binaryName/permissions（含 `ui.serve` 若有 iframe）/capabilities/provides/events/configSchema/default 正确；
-   - [ ] `leting-market.json`：repo 与来源仓库一致；资产 URL 为来源仓库 Release；size/sha256 与实际资产一致；icon 合法 data URI；历史版本保留并按语义版本降序；
+   - [ ] `leting-market.json`：repo 与来源仓库一致；资产 URL 为来源仓库 Release；size/sha256 与实际资产一致；icon 符合第 3.1.1 节规范（`plugins/<slug>/web/icon.svg` 与合法 data URI 一致）；历史版本保留并按语义版本降序；
    - [ ] 三平台包结构与二进制命名正确；
    - [ ] RPC 方法名/参数/返回结构符合本指南；单平台失败隔离、`candidates` 非 null；
    - [ ] 用户触发 Bridge 调用带 `X-Leting-Acting-User-Id`，系统/后台不带；宿主 403 正确映射；
@@ -828,8 +839,8 @@ import plugin "github.com/Mr-Joker-h/leting-plugins/sdk/go"
   - `contract/v1`：`manifest.schema.json`、`market-index.schema.json`
   - `scripts/validate.py`：契约校验脚本
 - 私有插件库（仅个人使用，已归档旧单插件仓库 `leting-plugin-scraper` / `leting-plugin-ai`）：`https://github.com/Mr-Joker-h/leting-plugins-private`
-  - `plugins/scraper/`（`com.leting.scraper`，当前 `1.0.3`）：完整刮削能力参考实现
-  - `plugins/ai/`（`com.leting.ai`，当前 `1.0.1`）：完整 AI 能力参考实现
+  - `plugins/scraper/`（`com.leting.scraper`，当前 `1.0.5`）：完整刮削能力参考实现，插件图标风格参考 `plugins/scraper/web/icon.svg`
+  - `plugins/ai/`（`com.leting.ai`，当前 `1.0.1`）：完整 AI 能力参考实现，插件图标风格参考 `plugins/ai/web/icon.svg`
   - 根目录 `leting-market.json` 为多插件市场索引，根目录 `.github/workflows/release.yml` 为统一发布工作流
 
 私有仓库查看/协作需具备对应 GitHub 权限；在乐听中作为市场源使用时需先配置可读取该仓库的 GitHub Token（经典 PAT 需要 `repo`；Fine-grained 需要 `Contents: Read`）。

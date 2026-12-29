@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Internet Archive 元数据">
+  <defs>
+    <linearGradient id="iabg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1E242E"/>
+      <stop offset="1" stop-color="#101319"/>
+    </linearGradient>
+    <linearGradient id="iagold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F0B76F"/>
+      <stop offset="1" stop-color="#E8A75D"/>
+    </linearGradient>
+    <linearGradient id="iabook" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF4DE"/>
+      <stop offset="1" stop-color="#F4EDE4"/>
+    </linearGradient>
+    <radialGradient id="iaglow" cx="0.78" cy="0.2" r="0.65">
+      <stop offset="0" stop-color="#8FB8E8" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#8FB8E8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#iabg)"/>
+  <rect x="5" y="5" width="118" height="118" rx="27" fill="url(#iaglow)"/>
+  <rect x="5.5" y="5.5" width="117" height="117" rx="26.5" fill="none" stroke="#8FB8E8" stroke-opacity="0.33" stroke-width="1.5"/>
+  <!-- archive building -->
+  <path d="M20 57L64 27l44 30z" fill="url(#iabook)"/>
+  <path d="M20 57L64 27l44 30" fill="none" stroke="#A9C8F0" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="64" cy="46" r="4.5" fill="#E8A75D"/>
+  <rect x="26" y="57" width="76" height="8" rx="2.5" fill="url(#iabook)"/>
+  <!-- columns -->
+  <rect x="33" y="68" width="8" height="26" rx="3" fill="url(#iagold)"/>
+  <rect x="51" y="68" width="8" height="26" rx="3" fill="url(#iagold)"/>
+  <rect x="69" y="68" width="8" height="26" rx="3" fill="url(#iagold)"/>
+  <rect x="87" y="68" width="8" height="26" rx="3" fill="url(#iagold)"/>
+  <!-- steps -->
+  <rect x="22" y="94" width="84" height="6" rx="3" fill="#F4EDE4" fill-opacity="0.88"/>
+  <rect x="18" y="101" width="92" height="7" rx="3.5" fill="url(#iagold)"/>
+  <!-- sparkles -->
+  <path d="M28 31l2.2 5.2L35 38.5l-4.8 2.3L28 46l-2.2-5.2L21 38.5l4.8-2.3L28 31z" fill="#8FB8E8" fill-opacity="0.9"/>
+  <path d="M100 28l1.8 4.4L106 34.2l-4.2 1.8L100 40.4l-1.8-4.4L94 34.2l4.2-1.8L100 28z" fill="#F0B76F" fill-opacity="0.9"/>
+  <circle cx="24" cy="70" r="2.6" fill="#8FB8E8" fill-opacity="0.8"/>
+  <circle cx="105" cy="72" r="2.4" fill="#F0B76F" fill-opacity="0.8"/>
+</svg>

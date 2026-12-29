@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Open Library 元数据">
+  <defs>
+    <linearGradient id="olbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2A211A"/>
+      <stop offset="1" stop-color="#14110E"/>
+    </linearGradient>
+    <linearGradient id="olteal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A8E6CF"/>
+      <stop offset="1" stop-color="#6FBFA8"/>
+    </linearGradient>
+    <linearGradient id="olgold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F0B76F"/>
+      <stop offset="1" stop-color="#E8A75D"/>
+    </linearGradient>
+    <radialGradient id="olglow" cx="0.78" cy="0.2" r="0.65">
+      <stop offset="0" stop-color="#8FD3B6" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#8FD3B6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#olbg)"/>
+  <rect x="5" y="5" width="118" height="118" rx="27" fill="url(#olglow)"/>
+  <rect x="5.5" y="5.5" width="117" height="117" rx="26.5" fill="none" stroke="#8FD3B6" stroke-opacity="0.33" stroke-width="1.5"/>
+  <!-- open lock -->
+  <path d="M54 42V34a10 10 0 0 1 20 0v5" fill="none" stroke="url(#olgold)" stroke-width="6" stroke-linecap="round"/>
+  <rect x="44" y="42" width="40" height="28" rx="9" fill="url(#olteal)"/>
+  <circle cx="64" cy="54" r="5" fill="#14110E" fill-opacity="0.85"/>
+  <path d="M64 55v8" stroke="#14110E" stroke-opacity="0.85" stroke-width="4" stroke-linecap="round"/>
+  <!-- open book -->
+  <path d="M24 78c15-5 29-1 40 7v20c-11-8-25-12-40-7V78z" fill="#F4EDE4" fill-opacity="0.94"/>
+  <path d="M104 78c-15-5-29-1-40 7v20c11-8 25-12 40-7V78z" fill="#E8A75D" fill-opacity="0.92"/>
+  <path d="M24 78c15-5 29-1 40 7 11-8 25-12 40-7" fill="none" stroke="#F0B76F" stroke-width="3" stroke-linecap="round"/>
+  <path d="M64 85v20" stroke="#14110E" stroke-opacity="0.35" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M33 85c9-1 17 1 24 5M95 85c-9-1-17 1-24 5" stroke="#14110E" stroke-opacity="0.28" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- sparkles -->
+  <path d="M28 34l2.2 5.2L35 41.5l-4.8 2.3L28 49l-2.2-5.2L21 41.5l4.8-2.3L28 34z" fill="#A8E6CF" fill-opacity="0.9"/>
+  <path d="M100 30l1.8 4.4L106 36.2l-4.2 1.8L100 42.4l-1.8-4.4L94 36.2l4.2-1.8L100 30z" fill="#F0B76F" fill-opacity="0.9"/>
+  <circle cx="24" cy="64" r="2.6" fill="#8FD3B6" fill-opacity="0.8"/>
+  <circle cx="105" cy="64" r="2.4" fill="#E8A75D" fill-opacity="0.8"/>
+</svg>

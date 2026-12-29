@@ -20,6 +20,7 @@
    go get github.com/Mr-Joker-h/leting-plugins/sdk/go@v0.1.0
    ```
 4. 若放入单仓多插件仓库，先在根目录 `leting-market.json` 登记元数据条目（`versions: []`），再按 `<slug>-v<version>` 打 tag 发布。
+5. 新增插件必须参考私有插件仓库 `leting-plugins-private` 的图标风格设计 `web/icon.svg`（128×128 深色渐变圆角方形 + 中心语义符号 + 暖棕橙配色 + 星芒光点；规范见 `docs/PLUGIN_DEVELOPMENT.md` 第 3.1.1 节），并在市场索引的 `icon` 字段写入对应的内联 base64 data URI（可用 `python scripts/embed_icon.py --slug <slug>` 回填）。
 
 ## 校验与本地运行
 
