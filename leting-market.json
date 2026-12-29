@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T04:28:13Z",
+  "generatedAt": "2026-12-29T04:47:46Z",
   "plugins": [
     {
       "id": "com.leting.metadata.googlebooks",
@@ -49,7 +49,7 @@
     {
       "id": "com.leting.metadata.openlibrary",
       "name": "Open Library 元数据",
-      "summary": "Open Library 官方 API 元数据源（图书/小说/作者），免费无 Key，可配置联系邮箱用于 User-Agent。",
+      "summary": "Open Library（Internet Archive）官方 Search / Works / Authors API 元数据源，支持图书、小说与作者简介。仅调用官方文档化 HTTPS 接口，不抓取网页；官方接口无需 API Key，可填写联系邮箱用于 User-Agent。",
       "description": "Open Library（Internet Archive）官方 Search / Works / Authors API 元数据源，支持图书、小说与作者简介。仅调用官方文档化 HTTPS 接口，不抓取网页；官方接口无需 API Key，可填写联系邮箱用于 User-Agent。",
       "author": "Mr-Joker-h",
       "homepage": "https://github.com/Mr-Joker-h/leting-plugins/tree/main/plugins/metadata-openlibrary",
@@ -63,12 +63,37 @@
       "capabilities": [
         "scraper"
       ],
-      "versions": []
+      "versions": [
+        {
+          "version": "1.0.0",
+          "minHostVersion": "0.1.1",
+          "apiVersion": 1,
+          "releasedAt": "2026-12-29T04:47:29Z",
+          "notes": "Open Library 元数据 metadata-openlibrary-v1.0.0",
+          "assets": {
+            "linux/amd64": {
+              "url": "https://github.com/Mr-Joker-h/leting-plugins/releases/download/metadata-openlibrary-v1.0.0/leting-plugin-metadata-openlibrary_1.0.0_linux_amd64.tar.gz",
+              "size": 3214746,
+              "sha256": "a6fedade82588a958fbf3e1922240b6a9aaafbe15fae2b1f141032648bc17a4b"
+            },
+            "linux/arm64": {
+              "url": "https://github.com/Mr-Joker-h/leting-plugins/releases/download/metadata-openlibrary-v1.0.0/leting-plugin-metadata-openlibrary_1.0.0_linux_arm64.tar.gz",
+              "size": 2889200,
+              "sha256": "3450b6297544c6a26da02fddb34119697f80bbd603d5a0d097043365a007dcb3"
+            },
+            "windows/amd64": {
+              "url": "https://github.com/Mr-Joker-h/leting-plugins/releases/download/metadata-openlibrary-v1.0.0/leting-plugin-metadata-openlibrary_1.0.0_windows_amd64.tar.gz",
+              "size": 3288590,
+              "sha256": "4ad8a20e135dc476eb193ec6259a851f807c7df0027ca5b674c487ce2d9cd9d6"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "com.leting.metadata.bangumi",
       "name": "Bangumi 元数据",
-      "summary": "Bangumi 官方 API v0 元数据源（图书/小说/轻小说），仅调用官方接口，支持可选访问令牌。",
+      "summary": "Bangumi（bgm.tv）官方 API v0 元数据源（图书/小说/轻小说）。仅调用官方文档化 HTTPS 接口，不抓取网页；支持配置个人访问令牌与出站代理。",
       "description": "Bangumi（bgm.tv）官方 API v0 元数据源（图书/小说/轻小说）。仅调用官方文档化 HTTPS 接口，不抓取网页；支持配置个人访问令牌与出站代理。",
       "author": "Mr-Joker-h",
       "homepage": "https://github.com/Mr-Joker-h/leting-plugins/tree/main/plugins/metadata-bangumi",
@@ -82,12 +107,37 @@
       "capabilities": [
         "scraper"
       ],
-      "versions": []
+      "versions": [
+        {
+          "version": "1.0.0",
+          "minHostVersion": "0.1.1",
+          "apiVersion": 1,
+          "releasedAt": "2026-12-29T04:47:35Z",
+          "notes": "Bangumi 元数据 metadata-bangumi-v1.0.0",
+          "assets": {
+            "linux/amd64": {
+              "url": "https://github.com/Mr-Joker-h/leting-plugins/releases/download/metadata-bangumi-v1.0.0/leting-plugin-metadata-bangumi_1.0.0_linux_amd64.tar.gz",
+              "size": 3221447,
+              "sha256": "4316a7eda78619a78757abb726c7d18eae198c9f0e8ae9544cae6bc1648ccc6c"
+            },
+            "linux/arm64": {
+              "url": "https://github.com/Mr-Joker-h/leting-plugins/releases/download/metadata-bangumi-v1.0.0/leting-plugin-metadata-bangumi_1.0.0_linux_arm64.tar.gz",
+              "size": 2895754,
+              "sha256": "4fc5f74cb874f64f201ce2dab4dedf5f3a6d4e5143d8e33684b409649987fcb6"
+            },
+            "windows/amd64": {
+              "url": "https://github.com/Mr-Joker-h/leting-plugins/releases/download/metadata-bangumi-v1.0.0/leting-plugin-metadata-bangumi_1.0.0_windows_amd64.tar.gz",
+              "size": 3295235,
+              "sha256": "8552f77faaf48ddb9f6af751625c56257a25bdaa56f291f1dadacb3dd1eb4f7f"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "com.leting.metadata.internetarchive",
       "name": "Internet Archive 元数据",
-      "summary": "Internet Archive 官方 Advanced Search 元数据源（图书/小说，含公版条目），免费无 Key。",
+      "summary": "Internet Archive 官方 Advanced Search 元数据源（图书/小说，覆盖公版图书与公版音频条目）。仅调用官方文档化 HTTPS 接口，不抓取网页；官方元数据检索无需 API Key，可填写联系邮箱用于 User-Agent。",
       "description": "Internet Archive 官方 Advanced Search 元数据源（图书/小说，覆盖公版图书与公版音频条目）。仅调用官方文档化 HTTPS 接口，不抓取网页；官方元数据检索无需 API Key，可填写联系邮箱用于 User-Agent。",
       "author": "Mr-Joker-h",
       "homepage": "https://github.com/Mr-Joker-h/leting-plugins/tree/main/plugins/metadata-internetarchive",
@@ -101,12 +151,37 @@
       "capabilities": [
         "scraper"
       ],
-      "versions": []
+      "versions": [
+        {
+          "version": "1.0.0",
+          "minHostVersion": "0.1.1",
+          "apiVersion": 1,
+          "releasedAt": "2026-12-29T04:47:41Z",
+          "notes": "Internet Archive 元数据 metadata-internetarchive-v1.0.0",
+          "assets": {
+            "linux/amd64": {
+              "url": "https://github.com/Mr-Joker-h/leting-plugins/releases/download/metadata-internetarchive-v1.0.0/leting-plugin-metadata-internetarchive_1.0.0_linux_amd64.tar.gz",
+              "size": 3240377,
+              "sha256": "7324b543e24c82965a3412190241b520711d6039c05c2d146a40965e36eba507"
+            },
+            "linux/arm64": {
+              "url": "https://github.com/Mr-Joker-h/leting-plugins/releases/download/metadata-internetarchive-v1.0.0/leting-plugin-metadata-internetarchive_1.0.0_linux_arm64.tar.gz",
+              "size": 2916666,
+              "sha256": "8919b3f710e2cc5c330e6e4e7bcbf489ad0b3076ae292dd1a8312c4be6a3e952"
+            },
+            "windows/amd64": {
+              "url": "https://github.com/Mr-Joker-h/leting-plugins/releases/download/metadata-internetarchive-v1.0.0/leting-plugin-metadata-internetarchive_1.0.0_windows_amd64.tar.gz",
+              "size": 3313909,
+              "sha256": "c92ff49d70be655982a3c4a09dc868e0f6e3922140761155ccfd450e0a4420d4"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "com.leting.metadata.wikidata",
       "name": "Wikidata 人物元数据",
-      "summary": "Wikidata + Wikimedia 官方 API 人物元数据源（作者/演播者简介与头像），免费无 Key。",
+      "summary": "Wikidata 官方 Action API + Wikimedia 官方 Wikipedia REST API 人物元数据源（作者/演播者简介与头像）。仅调用官方文档化 HTTPS 接口，不抓取网页；无需 API Key，可填写联系邮箱用于 User-Agent。",
       "description": "Wikidata 官方 Action API + Wikimedia 官方 Wikipedia REST API 人物元数据源（作者/演播者简介与头像）。仅调用官方文档化 HTTPS 接口，不抓取网页；无需 API Key，可填写联系邮箱用于 User-Agent。",
       "author": "Mr-Joker-h",
       "homepage": "https://github.com/Mr-Joker-h/leting-plugins/tree/main/plugins/metadata-wikidata",
@@ -120,7 +195,32 @@
       "capabilities": [
         "scraper"
       ],
-      "versions": []
+      "versions": [
+        {
+          "version": "1.0.0",
+          "minHostVersion": "0.1.1",
+          "apiVersion": 1,
+          "releasedAt": "2026-12-29T04:47:46Z",
+          "notes": "Wikidata 人物元数据 metadata-wikidata-v1.0.0",
+          "assets": {
+            "linux/amd64": {
+              "url": "https://github.com/Mr-Joker-h/leting-plugins/releases/download/metadata-wikidata-v1.0.0/leting-plugin-metadata-wikidata_1.0.0_linux_amd64.tar.gz",
+              "size": 3221376,
+              "sha256": "c724a5780c5606ba5d70a339273069c766e5afe0d1ad66fa199b0307b5f557d8"
+            },
+            "linux/arm64": {
+              "url": "https://github.com/Mr-Joker-h/leting-plugins/releases/download/metadata-wikidata-v1.0.0/leting-plugin-metadata-wikidata_1.0.0_linux_arm64.tar.gz",
+              "size": 2895389,
+              "sha256": "4f22b4bcf41fcfa0544d839e247e55751f13951df425d942adc9a9d224c5fee6"
+            },
+            "windows/amd64": {
+              "url": "https://github.com/Mr-Joker-h/leting-plugins/releases/download/metadata-wikidata-v1.0.0/leting-plugin-metadata-wikidata_1.0.0_windows_amd64.tar.gz",
+              "size": 3295704,
+              "sha256": "ce11f6b903ec7958c697dc4c096d3634da1512a2dcf0073fecf10b8a23960df2"
+            }
+          }
+        }
+      ]
     }
   ]
 }
