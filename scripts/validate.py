@@ -30,7 +30,7 @@ PERMISSIONS = {
     "authors.read", "authors.write", "narrators.read", "narrators.write",
     "covers.write", "classifications.read", "config.own", "ui.serve",
 }
-CAPABILITIES = {"scraper", "ai"}
+CAPABILITIES = {"scraper", "ai", "notify"}
 AUTHZ = {"admin", "bookEditor", "contentEditor", "authenticated"}
 SLOTS = {
     "admin.settings.tab", "admin.settings.usage", "admin.nav.extra",

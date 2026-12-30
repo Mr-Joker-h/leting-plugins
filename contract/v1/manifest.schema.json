@@ -24,7 +24,7 @@
       "type": "array",
       "maxItems": 2,
       "uniqueItems": true,
-      "items": { "enum": ["scraper", "ai"] }
+      "items": { "enum": ["scraper", "ai", "notify"] }
     },
     "provides": {
       "type": "array",

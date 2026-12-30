@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>推送记录</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="status.css">
+</head>
+<body class="lp-body">
+  <main class="lp-page">
+    <header class="lp-header">
+      <div>
+        <h1>推送记录</h1>
+        <p>查看通知推送配置摘要与最近投递记录，并发送一条测试消息。</p>
+      </div>
+      <button id="refreshAll" class="lp-btn lp-btn-ghost" type="button">刷新</button>
+    </header>
+
+    <div id="globalError" class="lp-alert lp-alert-error" role="alert" hidden></div>
+
+    <div class="lp-top-grid">
+      <section class="lp-card" aria-labelledby="configTitle">
+        <div class="lp-card-head">
+          <h2 id="configTitle">配置摘要</h2>
+          <span id="enabledBadge" class="lp-chip">读取中…</span>
+        </div>
+        <dl class="lp-kv">
+          <div class="lp-kv-row"><dt>通知渠道</dt><dd id="cfgChannel">—</dd></div>
+          <div class="lp-kv-row"><dt>Bot Token</dt><dd id="cfgToken">—</dd></div>
+          <div class="lp-kv-row"><dt>对象/群组 ID</dt><dd id="cfgChat">—</dd></div>
+          <div class="lp-kv-row"><dt>API 地址</dt><dd id="cfgApi">—</dd></div>
+          <div class="lp-kv-row"><dt>消息格式</dt><dd id="cfgMode">—</dd></div>
+          <div class="lp-kv-row"><dt>出站代理</dt><dd id="cfgProxy">—</dd></div>
+        </dl>
+        <p class="lp-hint">渠道凭据在「通知推送」设置页保存；消息接收人、通知类型过滤与站点地址在通知中心的「通知设置」中统一配置。当前版本已实现 Telegram，其他渠道已预留。</p>
+      </section>
+
+      <section class="lp-card" aria-labelledby="testTitle">
+        <div class="lp-card-head">
+          <h2 id="testTitle">测试发送</h2>
+        </div>
+        <p class="lp-hint">使用已保存的配置向目标用户或群组发送一条测试消息。</p>
+        <label class="lp-field" for="testTitleInput">
+          <span>标题（可选）</span>
+          <input id="testTitleInput" class="lp-input" type="text" maxlength="120" placeholder="乐听通知测试">
+        </label>
+        <label class="lp-field" for="testContentInput">
+          <span>正文（可选）</span>
+          <textarea id="testContentInput" class="lp-textarea" rows="3" maxlength="1000" placeholder="这是一条来自乐听通知插件的测试消息。"></textarea>
+        </label>
+        <div class="lp-actions">
+          <button id="testBtn" class="lp-btn lp-btn-primary" type="button" disabled>发送测试消息</button>
+        </div>
+        <div id="testResult" class="lp-alert" role="status" hidden></div>
+      </section>
+    </div>
+
+    <h2 class="lp-section-title">最近投递记录</h2>
+    <section class="lp-card">
+      <div id="logsEmpty" class="lp-empty lp-empty-sm" hidden>暂无推送记录。站内通知产生或测试发送后，这里会显示结果。</div>
+      <div id="logsWrap" class="lp-table-wrap">
+        <table class="lp-table">
+          <thead>
+            <tr>
+              <th>时间</th>
+              <th>标题 / 类型</th>
+              <th>对象</th>
+              <th>渠道</th>
+              <th>状态</th>
+              <th>尝试</th>
+              <th>详情</th>
+            </tr>
+          </thead>
+          <tbody id="logsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="../assets/plugin-api.js"></script>
+  <script src="status.js"></script>
+</body>
+</html>

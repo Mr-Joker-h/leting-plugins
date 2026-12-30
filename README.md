@@ -76,7 +76,7 @@ git push origin <slug>-v<version>
 
 - `manifest.json` 未知顶层字段必须以 `x-` 开头；`id` 匹配 `^[a-z0-9][a-z0-9._-]{2,63}$`；`version` 为 `x.y.z`；`apiVersion` 为 `1`。
 - `permissions` 仅允许 `books.read/write`、`novels.read/write`、`authors.read/write`、`narrators.read/write`、`covers.write`、`classifications.read`、`config.own`、`ui.serve`；声明 iframe 槽位/页面必须带 `ui.serve`。
-- `capabilities` 仅允许 `scraper`、`ai`；跨插件能力名使用 `ai.assist`、`scraper.metadata`、`scraper.autoscrape`。
+- `capabilities` 仅允许 `scraper`、`ai`、`notify`；跨插件能力名使用 `ai.assist`、`scraper.metadata`、`scraper.autoscrape`、`notify.channels`。
 - 进程只绑定回环地址，stdout 只输出单行 ready JSON，日志写 stderr；所有 `/v1/*`、`/plugin/*` 路由校验插件 Bearer Token（常量时间比较）。
 - 用户触发的宿主 Bridge 调用必须携带 `X-Leting-Acting-User-Id`，系统/后台调用不得携带；密钥字段使用 `format: "secret"` 且全链路脱敏。
 - 市场索引每个条目的 `repo` 必须等于市场源仓库；资产 URL 必须是 `https://github.com/<repo>/releases/download/<tag>/<asset>`；平台仅支持 `linux/amd64`、`linux/arm64`、`windows/amd64`；资产 `size` 1B–100MB，`sha256` 为 64 位小写十六进制。

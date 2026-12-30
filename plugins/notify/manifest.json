@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "id": "com.leting.notify",
+  "name": "通知推送",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "description": "与乐听通知中心联动，将扫描完成、任务结果与系统通知推送到外部渠道。消息接收人、通知类型过滤与站点地址由宿主通知中心的「通知设置」统一配置；插件仅配置渠道与推送自身设置。已实现 Telegram Bot 推送，并预留 QQ、微信、VoceChat、飞书、企业微信、钉钉、Bark、Server酱与通用 Webhook 等渠道结构。",
+  "author": "Mr-Joker-h",
+  "homepage": "https://github.com/Mr-Joker-h/leting-plugins/tree/main/plugins/notify",
+  "license": "MIT",
+  "minHostVersion": "0.19.0",
+  "binaryName": "leting-plugin-notify",
+  "capabilities": [
+    "notify"
+  ],
+  "provides": [
+    "notify.channels"
+  ],
+  "consumes": [],
+  "events": {
+    "subscribe": [
+      "notification.created"
+    ]
+  },
+  "permissions": [
+    "config.own",
+    "ui.serve"
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "title": "通知推送设置",
+    "description": "配置通知渠道与推送自身设置。消息接收人、通知类型过滤与站点地址请在通知中心的「通知设置」中统一配置；当前版本已实现 Telegram Bot 推送。",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "title": "启用通知推送",
+        "description": "总开关；关闭后仍会记录站内通知，但不会向外部渠道推送。",
+        "default": true,
+        "x-widget": "switch"
+      },
+      "channel": {
+        "type": "string",
+        "title": "通知渠道",
+        "description": "选择推送渠道。当前版本仅实现 Telegram；其余渠道为后续版本预留，保存时会提示暂未实现。",
+        "enum": [
+          "telegram",
+          "qq",
+          "wechat",
+          "vocechat",
+          "feishu",
+          "wecom",
+          "dingtalk",
+          "bark",
+          "serverchan",
+          "webhook"
+        ],
+        "x-enum-labels": {
+          "telegram": "Telegram",
+          "qq": "QQ（预留）",
+          "wechat": "微信（预留）",
+          "vocechat": "VoceChat（预留）",
+          "feishu": "飞书（预留）",
+          "wecom": "企业微信（预留）",
+          "dingtalk": "钉钉（预留）",
+          "bark": "Bark（预留）",
+          "serverchan": "Server酱（预留）",
+          "webhook": "通用 Webhook（预留）"
+        },
+        "default": "telegram",
+        "x-widget": "select"
+      },
+      "timeoutSeconds": {
+        "type": "integer",
+        "title": "请求超时（秒）",
+        "description": "单次推送请求的超时时间，1–60 秒。",
+        "default": 10,
+        "minimum": 1,
+        "maximum": 60,
+        "x-widget": "number"
+      },
+      "proxy": {
+        "type": "string",
+        "title": "出站代理（可选）",
+        "description": "支持 http:// 或 https:// 代理，例如 http://127.0.0.1:7890；访问 Telegram API 受限时可填写。",
+        "maxLength": 500
+      },
+      "telegramBotToken": {
+        "type": "string",
+        "title": "Telegram Bot Token",
+        "description": "向 @BotFather 申请机器人后获得的 Token，例如 123456789:AAH...；保存后不会回显明文。",
+        "format": "secret",
+        "x-widget": "password",
+        "maxLength": 256
+      },
+      "telegramChatId": {
+        "type": "string",
+        "title": "通知对象 ID 或群组 ID",
+        "description": "私聊填写 Telegram 用户数字 ID（如 123456789）；群组/频道填写带负号的群组 ID（如 -1001234567890）或 @channelusername。",
+        "maxLength": 64
+      },
+      "telegramApiBase": {
+        "type": "string",
+        "title": "Telegram API 地址（可选）",
+        "description": "默认 https://api.telegram.org；使用自建 Bot API 服务时可修改。",
+        "default": "https://api.telegram.org",
+        "maxLength": 300
+      },
+      "telegramParseMode": {
+        "type": "string",
+        "title": "消息格式",
+        "description": "HTML 支持加粗标题并自动转义正文；纯文本不解析任何标记。",
+        "enum": [
+          "HTML",
+          "plain"
+        ],
+        "x-enum-labels": {
+          "HTML": "HTML",
+          "plain": "纯文本"
+        },
+        "default": "HTML",
+        "x-widget": "select"
+      },
+      "telegramMessageThreadId": {
+        "type": "integer",
+        "title": "群组话题 ID（可选）",
+        "description": "在启用话题（Topics）的超级群组中推送到指定话题；0 表示不指定。",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 999999999,
+        "x-widget": "number"
+      },
+      "telegramDisableNotification": {
+        "type": "boolean",
+        "title": "静默发送",
+        "description": "开启后 Telegram 客户端不会响铃或震动。",
+        "default": false,
+        "x-widget": "switch"
+      },
+      "telegramDisableWebPagePreview": {
+        "type": "boolean",
+        "title": "禁用链接预览",
+        "description": "开启后消息中的链接不会展开预览卡片。",
+        "default": true,
+        "x-widget": "switch"
+      }
+    }
+  },
+  "ui": {
+    "slots": [
+      {
+        "slot": "admin.settings.tab",
+        "id": "config",
+        "title": "通知推送",
+        "type": "schema",
+        "schema": "config",
+        "description": "选择通知渠道并填写 Telegram Bot Token 及目标用户/群组 ID；消息接收人与通知类型在通知中心统一设置",
+        "order": 24,
+        "authz": "admin"
+      },
+      {
+        "slot": "admin.settings.tab",
+        "id": "status",
+        "title": "推送记录",
+        "type": "iframe",
+        "page": "status/index.html",
+        "description": "查看最近推送记录并发送测试消息",
+        "order": 25,
+        "authz": "admin"
+      }
+    ],
+    "pages": [
+      {
+        "id": "status",
+        "title": "推送记录",
+        "entry": "web/status/index.html"
+      }
+    ]
+  }
+}

@@ -6,6 +6,7 @@
 
 - **刮削插件**（`capabilities: ["scraper"]`）：提供数据源、候选搜索、平台凭据、自动刮削、Cookie 保活等。
 - **AI 插件**（`capabilities: ["ai"]`）：提供 AI 配置、分类建议、人物分析、候选排序与用量统计。
+- **通知插件**（`capabilities: ["notify"]`）：订阅 `notification.created` 事件，将站内通知推送到 Telegram、飞书、企业微信、钉钉等外部渠道；消息接收人、通知类型过滤、站点地址等通用设置统一放在宿主通知中心，插件仅配置自身必需的渠道凭据与目标。
 
 配套资源：
 
@@ -80,10 +81,10 @@ leting-plugins/                      # 市场源仓库根目录（公开库或�
 | `license` | 否 | 许可证名称（≤120 字符） |
 | `minHostVersion` | 否 | 最低宿主版本（`x.y.z`，宿主 `dev` 版本会跳过检查） |
 | `binaryName` | 是 | 二进制文件名，正则 `^[A-Za-z0-9._-]{1,64}$`，不能包含路径分隔符 |
-| `capabilities` | 否 | 能力枚举：`scraper`、`ai` |
+| `capabilities` | 否 | 能力枚举：`scraper`、`ai`、`notify` |
 | `provides` | 否 | 对外提供的能力契约名，例如 `ai.assist`、`scraper.metadata`、`scraper.autoscrape` |
 | `consumes` | 否 | 依赖/可选消费的能力契约名，例如刮削插件可声明 `ai.assist` 作为可选增强 |
-| `events.subscribe` | 否 | 订阅的宿主事件名列表（目前有 `book.ingested`、`novel.ingested`） |
+| `events.subscribe` | 否 | 订阅的宿主事件名列表（目前有 `book.ingested`、`novel.ingested`、`notification.created`） |
 | `permissions` | 是 | 宿主内部 API 权限白名单，见下表 |
 | `configSchema` | 否 | 插件设置 JSON Schema（宿主原样渲染为设置表单） |
 | `ui.slots` | 否 | 前端槽位声明（`schema` 或 `iframe`） |
@@ -421,9 +422,11 @@ Bridge 支持可选的 `X-Leting-Acting-User-Id: <用户ID>` 请求头：
 |---|---|---|
 | `book.ingested` | `{"kind":"book","ids":[1,2],"libraryId":3}` | 有声书扫描新增书籍后 |
 | `novel.ingested` | `{"kind":"novel","ids":[10],"folderId":2}` | 文字小说索引新增后 |
+| `notification.created` | `{"notificationId":12,"kind":"library_scan","title":"有声书库扫描完成","content":"…","link":"/libraries/1","audience":"admin","recipients":[{"id":1,"username":"admin","displayName":"管理员","role":"admin"}],"siteUrl":"https://leting.example.com"}` | 站内通知写入后（`audience` 为 `user` 表示通知发起人，`admin` 表示管理员）；宿主已按通知中心统一设置过滤消息接收人与通知类型，并附带 `siteUrl` |
 
 要求：
 
+- 消息接收人、通知类型过滤、站点访问地址等跨插件通用设置由宿主「通知中心 → 通知设置」统一维护（`GET/PUT /api/notifications/settings`，仅管理员），宿主在派发 `notification.created` 前完成过滤；通知插件配置中只保留自身必需的渠道凭据、目标地址与插件开关，不要重复定义通用字段。
 - 插件必须按 `eventId`/实体 ID **幂等**处理事件（重试可能重复投递）。
 - 事件处理是系统上下文，回调 Bridge 不要携带 `X-Leting-Acting-User-Id`。
 - 自动刮削类插件建议为有声书/文字小说分别提供“开启自动刮削（定时）”和“扫描入库后自动刮削”两个独立开关，并在事件到来时仅当对应 kind 的开关开启才入队。

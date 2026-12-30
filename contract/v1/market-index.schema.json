@@ -31,7 +31,7 @@
           },
           "capabilities": {
             "type": "array",
-            "items": { "enum": ["scraper", "ai"] }
+            "items": { "enum": ["scraper", "ai", "notify"] }
           },
           "versions": {
             "type": "array",
