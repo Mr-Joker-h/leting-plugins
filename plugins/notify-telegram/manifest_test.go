@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Mr-Joker-h/leting-plugins/plugins/notify/pluginapi"
+	"github.com/Mr-Joker-h/leting-plugins/plugins/notify-telegram/pluginapi"
 )
 
 func TestManifestMatchesContract(t *testing.T) {
@@ -56,13 +56,13 @@ func TestManifestMatchesContract(t *testing.T) {
 		m.MinHost != pluginapi.MinHostVersion {
 		t.Fatalf("unexpected manifest identity: %+v", m)
 	}
-	if m.MinHost != "0.19.0" {
+	if m.MinHost != "0.20.0" {
 		t.Fatalf("minHostVersion = %q", m.MinHost)
 	}
 	if len(m.Capabilities) != 1 || m.Capabilities[0] != "notify" {
 		t.Fatalf("capabilities = %+v", m.Capabilities)
 	}
-	if len(m.Provides) != 1 || m.Provides[0] != "notify.channels" {
+	if len(m.Provides) != 1 || m.Provides[0] != "notify.channel.telegram" {
 		t.Fatalf("provides = %+v", m.Provides)
 	}
 	if len(m.Events.Subscribe) != 1 || m.Events.Subscribe[0] != pluginapi.EventNotificationCreated {
@@ -79,13 +79,9 @@ func TestManifestMatchesContract(t *testing.T) {
 	if _, ok := m.Config.Properties["telegramChatId"]; !ok {
 		t.Fatalf("telegramChatId missing")
 	}
-	channel := m.Config.Properties["channel"]
-	if len(channel.Enum) < 7 || channel.Default != "telegram" {
-		t.Fatalf("channel enum = %+v", channel.Enum)
-	}
-	for _, shared := range []string{"recipientScope", "notifyKinds", "siteUrl"} {
-		if _, ok := m.Config.Properties[shared]; ok {
-			t.Fatalf("shared setting %q must live in the host notification center, not plugin config", shared)
+	for _, removed := range []string{"channel", "recipientScope", "notifyKinds", "siteUrl"} {
+		if _, ok := m.Config.Properties[removed]; ok {
+			t.Fatalf("plugin config must not contain %q", removed)
 		}
 	}
 	if len(m.UI.Slots) != 2 {

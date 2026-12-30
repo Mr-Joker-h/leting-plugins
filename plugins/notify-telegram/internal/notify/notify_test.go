@@ -12,8 +12,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/Mr-Joker-h/leting-plugins/plugins/notify/internal/config"
-	"github.com/Mr-Joker-h/leting-plugins/plugins/notify/internal/state"
+	"github.com/Mr-Joker-h/leting-plugins/plugins/notify-telegram/internal/config"
+	"github.com/Mr-Joker-h/leting-plugins/plugins/notify-telegram/internal/state"
 )
 
 func testConfig() config.Config {
@@ -24,8 +24,7 @@ func testConfig() config.Config {
 }
 
 func TestBuildMessageResolvesSiteLink(t *testing.T) {
-	cfg := config.Default()
-	msg := BuildMessage(cfg, NotificationEvent{
+	msg := BuildMessage(NotificationEvent{
 		Kind:     "library_scan",
 		Title:    "扫描完成",
 		Content:  "新增 3 本",
@@ -39,7 +38,7 @@ func TestBuildMessageResolvesSiteLink(t *testing.T) {
 	if msg.Link != "https://leting.example.com/libraries/2" {
 		t.Fatalf("link = %q", msg.Link)
 	}
-	msg = BuildMessage(cfg, NotificationEvent{Link: "https://other.example/x"})
+	msg = BuildMessage(NotificationEvent{Link: "https://other.example/x"})
 	if msg.Link != "https://other.example/x" || msg.Title != "乐听通知" {
 		t.Fatalf("absolute link/title fallback wrong: %+v", msg)
 	}
@@ -75,9 +74,9 @@ func TestShouldDeliverPluginChecks(t *testing.T) {
 		t.Fatalf("missing config should skip: %v %q", ok, reason)
 	}
 	cfg = testConfig()
-	cfg.Channel = config.ChannelFeishu
-	if ok, reason := ShouldDeliver(cfg, NotificationEvent{}); ok || reason != "channel_not_implemented" {
-		t.Fatalf("unimplemented channel should skip: %v %q", ok, reason)
+	cfg.TelegramBotToken = ""
+	if ok, reason := ShouldDeliver(cfg, NotificationEvent{}); ok || reason != "not_configured" {
+		t.Fatalf("missing token should skip: %v %q", ok, reason)
 	}
 }
 
@@ -199,7 +198,7 @@ type fakeChannel struct {
 	onSend  func(call int) (SendResult, error)
 }
 
-func (f *fakeChannel) ID() string { return config.ChannelTelegram }
+func (f *fakeChannel) ID() string { return config.ChannelID }
 
 func (f *fakeChannel) Send(ctx context.Context, cfg config.Config, msg Message) (SendResult, error) {
 	f.mu.Lock()
@@ -250,7 +249,7 @@ func newTestService(t *testing.T, ch Channel) (*Service, *state.Store) {
 	}
 	svc := NewService(st, ServiceOptions{
 		RetryDelays: []time.Duration{5 * time.Millisecond, 5 * time.Millisecond},
-		Channels:    map[string]Channel{config.ChannelTelegram: ch},
+		Channels:    map[string]Channel{config.ChannelID: ch},
 	})
 	svc.Start(context.Background())
 	t.Cleanup(svc.Stop)
@@ -349,7 +348,7 @@ func TestServiceTestSendValidatesAndLogs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	svc2 := NewService(st2, ServiceOptions{Channels: map[string]Channel{config.ChannelTelegram: ch}})
+	svc2 := NewService(st2, ServiceOptions{Channels: map[string]Channel{config.ChannelID: ch}})
 	_, err = svc2.TestSend(context.Background(), "", "")
 	var ce *ConfigError
 	if !errors.As(err, &ce) {
@@ -371,7 +370,7 @@ func TestServiceBusyQueueReturnsError(t *testing.T) {
 	svc := NewService(st, ServiceOptions{
 		QueueSize: 1,
 		Channels: map[string]Channel{
-			config.ChannelTelegram: &blockingChannel{},
+			config.ChannelID: &blockingChannel{},
 		},
 	})
 	// Do not start the worker: first event fills queue, second gets ErrBusy.
@@ -386,7 +385,7 @@ func TestServiceBusyQueueReturnsError(t *testing.T) {
 
 type blockingChannel struct{}
 
-func (b *blockingChannel) ID() string { return config.ChannelTelegram }
+func (b *blockingChannel) ID() string { return config.ChannelID }
 func (b *blockingChannel) Send(ctx context.Context, cfg config.Config, msg Message) (SendResult, error) {
 	return SendResult{}, nil
 }

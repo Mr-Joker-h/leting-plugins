@@ -3,7 +3,7 @@ package notify
 import (
 	"strings"
 
-	"github.com/Mr-Joker-h/leting-plugins/plugins/notify/internal/config"
+	"github.com/Mr-Joker-h/leting-plugins/plugins/notify-telegram/internal/config"
 )
 
 // Recipient mirrors the recipient metadata sent by the host.
@@ -53,7 +53,7 @@ func NormalizeAudience(ev NotificationEvent) string {
 }
 
 // BuildMessage resolves the event fields into a push message.
-func BuildMessage(cfg config.Config, ev NotificationEvent) Message {
+func BuildMessage(ev NotificationEvent) Message {
 	title := strings.TrimSpace(ev.Title)
 	if title == "" {
 		title = "乐听通知"
@@ -74,21 +74,14 @@ func BuildMessage(cfg config.Config, ev NotificationEvent) Message {
 	}
 }
 
-// ShouldDeliver applies the plugin's own switch and configuration checks.
-// Cross-plugin routing (recipient scope, notification kinds) is handled by the
-// host notification center before events are dispatched.
+// ShouldDeliver applies the plugin's own switch and credential readiness.
+// Cross-plugin routing (recipient scope, notification kinds, selected channels)
+// is handled by the host notification center before events are dispatched.
 func ShouldDeliver(cfg config.Config, _ NotificationEvent) (bool, string) {
 	if !cfg.Enabled {
 		return false, "disabled"
 	}
-	if !config.IsKnownChannel(cfg.Channel) {
-		return false, "unknown_channel"
-	}
-	if !config.ChannelImplemented(cfg.Channel) {
-		return false, "channel_not_implemented"
-	}
-	if cfg.Channel == config.ChannelTelegram &&
-		(strings.TrimSpace(cfg.TelegramBotToken) == "" || strings.TrimSpace(cfg.TelegramChatID) == "") {
+	if strings.TrimSpace(cfg.TelegramBotToken) == "" || strings.TrimSpace(cfg.TelegramChatID) == "" {
 		return false, "not_configured"
 	}
 	return true, ""
@@ -98,13 +91,9 @@ func ShouldDeliver(cfg config.Config, _ NotificationEvent) (bool, string) {
 func SkipReasonText(reason string) string {
 	switch reason {
 	case "disabled":
-		return "通知推送总开关已关闭"
-	case "unknown_channel":
-		return "未知的通知渠道"
-	case "channel_not_implemented":
-		return "当前通知渠道尚未实现"
+		return "Telegram 推送总开关已关闭"
 	case "not_configured":
-		return "Telegram 凭据或通知对象尚未配置"
+		return "Telegram Bot Token 或通知对象尚未配置"
 	case "invalid_event":
 		return "事件内容无效，缺少标题与正文"
 	default:

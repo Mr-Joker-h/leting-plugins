@@ -1,5 +1,5 @@
 // Package pluginapi defines the host/plugin process protocol shared types for
-// the Leting notification plugin.
+// the Leting Telegram notification plugin.
 package pluginapi
 
 import "encoding/json"
@@ -8,17 +8,22 @@ const (
 	// ProtocolVersion is the host/plugin HTTP/JSON protocol version.
 	ProtocolVersion = 1
 	// PluginID is the stable plugin identifier.
-	PluginID = "com.leting.notify"
+	PluginID = "com.leting.notify.telegram"
 	// PluginVersion is this plugin release version.
 	PluginVersion = "1.0.0"
 	// SchemaVersion is the manifest schema version.
 	SchemaVersion = 1
 	// BinaryName is the executable base name inside release packages.
-	BinaryName = "leting-plugin-notify"
+	BinaryName = "leting-plugin-notify-telegram"
 	// MinHostVersion is the minimum Leting host version required.
-	MinHostVersion = "0.19.0"
+	MinHostVersion = "0.20.0"
 	// PluginName is the human readable plugin name.
-	PluginName = "通知推送"
+	PluginName = "Telegram 推送"
+	// Capability is the notification plugin capability.
+	Capability = "notify"
+	// ChannelProvide is the channel contract advertised to the host. The host
+	// lists installed notification plugins and lets admins select channels.
+	ChannelProvide = "notify.channel.telegram"
 	// EventNotificationCreated is emitted by the host after in-app notifications
 	// are written to the notification center.
 	EventNotificationCreated = "notification.created"

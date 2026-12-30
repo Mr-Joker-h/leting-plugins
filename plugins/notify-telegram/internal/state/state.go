@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Mr-Joker-h/leting-plugins/plugins/notify/internal/config"
+	"github.com/Mr-Joker-h/leting-plugins/plugins/notify-telegram/internal/config"
 )
 
 const (

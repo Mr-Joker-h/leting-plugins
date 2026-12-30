@@ -102,9 +102,23 @@ func TestServerConfigEventsStatusAndTestSend(t *testing.T) {
 		t.Fatalf("unauthorized config = %d", code)
 	}
 
+	// Simulate host first-install push: defaults only, no credentials yet.
+	code, raw := c.do(http.MethodPut, "/v1/config", map[string]any{"values": map[string]any{
+		"enabled":                       true,
+		"timeoutSeconds":                10,
+		"proxy":                         "",
+		"telegramApiBase":               "https://api.telegram.org",
+		"telegramParseMode":             "HTML",
+		"telegramMessageThreadId":       0,
+		"telegramDisableNotification":   false,
+		"telegramDisableWebPagePreview": true,
+	}}, nil)
+	if code != 200 {
+		t.Fatalf("initial install config push = %d %s", code, raw)
+	}
+
 	putBody := map[string]any{"values": map[string]any{
 		"enabled":                       true,
-		"channel":                       "telegram",
 		"timeoutSeconds":                10,
 		"proxy":                         "",
 		"telegramBotToken":              "123456789:AAHabcdefghijklmnopqrstuvwxyz",
@@ -115,7 +129,7 @@ func TestServerConfigEventsStatusAndTestSend(t *testing.T) {
 		"telegramDisableNotification":   false,
 		"telegramDisableWebPagePreview": true,
 	}}
-	code, raw := c.do(http.MethodPut, "/v1/config", putBody, nil)
+	code, raw = c.do(http.MethodPut, "/v1/config", putBody, nil)
 	if code != 200 {
 		t.Fatalf("put config = %d %s", code, raw)
 	}
@@ -136,15 +150,15 @@ func TestServerConfigEventsStatusAndTestSend(t *testing.T) {
 		t.Fatalf("token leaked in config GET response")
 	}
 
-	// Unimplemented channel is rejected with a field error.
+	// Invalid token syntax is rejected with a field error.
 	badBody := map[string]any{"values": map[string]any{
-		"enabled": true, "channel": "feishu",
-		"timeoutSeconds": 10, "telegramBotToken": "123456789:AAHabcdefghijklmnopqrstuvwxyz",
+		"enabled":        true,
+		"timeoutSeconds": 10, "telegramBotToken": "not-a-token",
 		"telegramChatId": "-1001234567890", "telegramApiBase": fakeTelegram.URL,
 	}}
 	code, raw = c.do(http.MethodPut, "/v1/config", badBody, nil)
-	if code != 422 || !strings.Contains(string(raw), `"channel"`) {
-		t.Fatalf("bad channel = %d %s", code, raw)
+	if code != 422 || !strings.Contains(string(raw), `"telegramBotToken"`) {
+		t.Fatalf("bad token = %d %s", code, raw)
 	}
 
 	// Notification event is accepted and delivered asynchronously.
@@ -193,10 +207,10 @@ func TestServerConfigEventsStatusAndTestSend(t *testing.T) {
 		t.Fatalf("ignored event = %d %s", code, raw)
 	}
 
-	// RPC channel registry lists planned channels.
-	rpcBody := map[string]any{"method": "notify.channels.list"}
+	// RPC reports Telegram channel status.
+	rpcBody := map[string]any{"method": "notify.telegram.status"}
 	code, raw = c.do(http.MethodPost, "/v1/rpc", rpcBody, nil)
-	if code != 200 || !strings.Contains(string(raw), `"telegram"`) || !strings.Contains(string(raw), `"feishu"`) {
+	if code != 200 || !strings.Contains(string(raw), `"channel":"telegram"`) || !strings.Contains(string(raw), `"configured":true`) {
 		t.Fatalf("rpc = %d %s", code, raw)
 	}
 

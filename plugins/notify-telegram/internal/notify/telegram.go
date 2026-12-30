@@ -13,7 +13,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/Mr-Joker-h/leting-plugins/plugins/notify/internal/config"
+	"github.com/Mr-Joker-h/leting-plugins/plugins/notify-telegram/internal/config"
 )
 
 const (
@@ -53,7 +53,7 @@ type Telegram struct {
 func NewTelegram() *Telegram { return &Telegram{} }
 
 // ID returns the channel identifier.
-func (t *Telegram) ID() string { return config.ChannelTelegram }
+func (t *Telegram) ID() string { return config.ChannelID }
 
 // BuildText formats a message for Telegram, escaping HTML when needed and
 // trimming content to the Bot API's 4096 character limit.
@@ -166,9 +166,6 @@ func (t *Telegram) Send(ctx context.Context, cfg config.Config, msg Message) (Se
 	}
 	if chatID == "" {
 		return SendResult{}, &SendError{Message: "未配置 Telegram 通知对象 ID 或群组 ID"}
-	}
-	if cfg.Channel != "" && cfg.Channel != config.ChannelTelegram {
-		return SendResult{}, &SendError{Message: "当前通知渠道不是 Telegram"}
 	}
 
 	text := BuildText(cfg, msg)

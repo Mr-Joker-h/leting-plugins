@@ -14,10 +14,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Mr-Joker-h/leting-plugins/plugins/notify/internal/config"
-	"github.com/Mr-Joker-h/leting-plugins/plugins/notify/internal/notify"
-	"github.com/Mr-Joker-h/leting-plugins/plugins/notify/internal/state"
-	"github.com/Mr-Joker-h/leting-plugins/plugins/notify/pluginapi"
+	"github.com/Mr-Joker-h/leting-plugins/plugins/notify-telegram/internal/config"
+	"github.com/Mr-Joker-h/leting-plugins/plugins/notify-telegram/internal/notify"
+	"github.com/Mr-Joker-h/leting-plugins/plugins/notify-telegram/internal/state"
+	"github.com/Mr-Joker-h/leting-plugins/plugins/notify-telegram/pluginapi"
 )
 
 const (
@@ -251,7 +251,6 @@ func (s *Server) configResponse() pluginapi.ConfigResponse {
 	cfg := s.store.Config()
 	values := map[string]any{
 		"enabled":                       cfg.Enabled,
-		"channel":                       cfg.Channel,
 		"timeoutSeconds":                cfg.TimeoutSeconds,
 		"proxy":                         cfg.Proxy,
 		"telegramChatId":                cfg.TelegramChatID,
@@ -355,8 +354,13 @@ func (s *Server) handleRPC(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch method {
-	case "notify.channels.list":
-		writeJSON(w, http.StatusOK, pluginapi.RPCResponse{OK: true, Result: map[string]any{"channels": s.svc.Channels()}})
+	case "notify.telegram.status":
+		cfg := s.store.Config()
+		writeJSON(w, http.StatusOK, pluginapi.RPCResponse{OK: true, Result: map[string]any{
+			"channel":    config.ChannelID,
+			"enabled":    cfg.Enabled,
+			"configured": strings.TrimSpace(cfg.TelegramBotToken) != "" && strings.TrimSpace(cfg.TelegramChatID) != "",
+		}})
 	default:
 		writeJSON(w, http.StatusOK, pluginapi.RPCResponse{OK: false, Error: &pluginapi.RPCError{Code: "method_not_found", Message: "不支持的方法：" + truncate(method, 80)}})
 	}
@@ -424,7 +428,7 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"config": map[string]any{
 			"enabled":                       cfg.Enabled,
-			"channel":                       cfg.Channel,
+			"channel":                       config.ChannelID,
 			"timeoutSeconds":                cfg.TimeoutSeconds,
 			"proxyEnabled":                  strings.TrimSpace(cfg.Proxy) != "",
 			"telegramChatId":                cfg.TelegramChatID,
@@ -437,8 +441,7 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 			"telegramDisableWebPagePreview": cfg.TelegramDisableWebPagePreview,
 			"updatedAt":                     cfg.UpdatedAt,
 		},
-		"channels": s.svc.Channels(),
-		"logs":     s.store.Logs(limit),
+		"logs": s.store.Logs(limit),
 	})
 }
 

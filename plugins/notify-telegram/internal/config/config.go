@@ -1,5 +1,5 @@
-// Package config holds the notification plugin configuration model, defaults,
-// validation and host-pushed settings merging rules.
+// Package config holds the Telegram-only notification plugin configuration
+// model, defaults, validation and host-pushed settings merging rules.
 package config
 
 import (
@@ -14,6 +14,8 @@ import (
 )
 
 const (
+	// ChannelID is the single channel provided by this plugin.
+	ChannelID = "telegram"
 	// DefaultTimeoutSeconds bounds outbound push requests when unset.
 	DefaultTimeoutSeconds = 10
 	// MinTimeoutSeconds and MaxTimeoutSeconds bound timeoutSeconds.
@@ -25,50 +27,12 @@ const (
 	MaxSecretRunes = 4096
 )
 
-const (
-	ChannelTelegram   = "telegram"
-	ChannelQQ         = "qq"
-	ChannelWeChat     = "wechat"
-	ChannelVoceChat   = "vocechat"
-	ChannelFeishu     = "feishu"
-	ChannelWeCom      = "wecom"
-	ChannelDingTalk   = "dingtalk"
-	ChannelBark       = "bark"
-	ChannelServerChan = "serverchan"
-	ChannelWebhook    = "webhook"
-)
-
-// ChannelInfo describes a push channel supported or planned by this plugin.
-// Future channels reuse the plugin-level fields (enabled, channel,
-// timeoutSeconds, proxy) and only need their own credentials/target fields and
-// sender implementation. Cross-plugin routing settings (recipient scope, kind
-// filter, site URL) live in the host notification center.
-type ChannelInfo struct {
-	ID          string `json:"id"`
-	Label       string `json:"label"`
-	Implemented bool   `json:"implemented"`
-}
-
-// Channels is the canonical channel registry exposed to the host UI and RPC.
-var Channels = []ChannelInfo{
-	{ID: ChannelTelegram, Label: "Telegram", Implemented: true},
-	{ID: ChannelQQ, Label: "QQ", Implemented: false},
-	{ID: ChannelWeChat, Label: "微信", Implemented: false},
-	{ID: ChannelVoceChat, Label: "VoceChat", Implemented: false},
-	{ID: ChannelFeishu, Label: "飞书", Implemented: false},
-	{ID: ChannelWeCom, Label: "企业微信", Implemented: false},
-	{ID: ChannelDingTalk, Label: "钉钉", Implemented: false},
-	{ID: ChannelBark, Label: "Bark", Implemented: false},
-	{ID: ChannelServerChan, Label: "Server酱", Implemented: false},
-	{ID: ChannelWebhook, Label: "通用 Webhook", Implemented: false},
-}
-
 // Config is the persisted plugin configuration. Shared notification routing
-// preferences (recipient scope, kind filter, site URL) are configured in the
-// host notification center and applied by the host before events arrive.
+// preferences (recipient scope, kind filter, selected channels, site URL) are
+// configured in the host notification center and applied by the host before
+// events arrive.
 type Config struct {
 	Enabled                       bool   `json:"enabled"`
-	Channel                       string `json:"channel"`
 	TimeoutSeconds                int    `json:"timeoutSeconds"`
 	Proxy                         string `json:"proxy"`
 	TelegramBotToken              string `json:"telegramBotToken"`
@@ -85,7 +49,6 @@ type Config struct {
 func Default() Config {
 	return Config{
 		Enabled:                       true,
-		Channel:                       ChannelTelegram,
 		TimeoutSeconds:                DefaultTimeoutSeconds,
 		TelegramAPIBase:               DefaultTelegramAPIBase,
 		TelegramParseMode:             "HTML",
@@ -113,10 +76,6 @@ func (c Config) EffectiveTimeout() time.Duration {
 
 // Normalize trims user-editable fields.
 func (c Config) Normalize() Config {
-	c.Channel = strings.ToLower(strings.TrimSpace(c.Channel))
-	if c.Channel == "" {
-		c.Channel = ChannelTelegram
-	}
 	c.Proxy = strings.TrimSpace(c.Proxy)
 	c.TelegramBotToken = strings.TrimSpace(c.TelegramBotToken)
 	c.TelegramChatID = strings.TrimSpace(c.TelegramChatID)
@@ -131,41 +90,19 @@ func (c Config) Normalize() Config {
 	return c
 }
 
-// IsKnownChannel reports whether id appears in the channel registry.
-func IsKnownChannel(id string) bool {
-	for _, ch := range Channels {
-		if ch.ID == id {
-			return true
-		}
-	}
-	return false
-}
-
-// ChannelImplemented reports whether id is implemented in this release.
-func ChannelImplemented(id string) bool {
-	for _, ch := range Channels {
-		if ch.ID == id {
-			return ch.Implemented
-		}
-	}
-	return false
-}
-
 var (
 	telegramTokenPattern = regexp.MustCompile(`^[0-9]{5,20}:[A-Za-z0-9_-]{10,128}$`)
 	telegramChatPattern  = regexp.MustCompile(`^(?:-?[0-9]{1,20}|@[A-Za-z][A-Za-z0-9_]{4,31})$`)
 )
 
-// Validate checks configuration fields and returns field -> Chinese message.
+// Validate checks syntax of non-empty fields. Empty Bot Token / Chat ID are
+// accepted so a freshly installed plugin can receive its initial config push;
+// missing credentials are handled as "not configured" at delivery time and by
+// the synchronous test-send endpoint.
 func Validate(c Config) map[string]string {
 	fields := make(map[string]string)
 	c = c.Normalize()
 
-	if !IsKnownChannel(c.Channel) {
-		fields["channel"] = "未知的通知渠道"
-	} else if !ChannelImplemented(c.Channel) {
-		fields["channel"] = "当前版本仅实现 Telegram 渠道，请选择 Telegram 或等待后续版本"
-	}
 	if c.TimeoutSeconds < MinTimeoutSeconds || c.TimeoutSeconds > MaxTimeoutSeconds {
 		fields["timeoutSeconds"] = fmt.Sprintf("请求超时需为 %d 到 %d 秒", MinTimeoutSeconds, MaxTimeoutSeconds)
 	}
@@ -195,16 +132,18 @@ func Validate(c Config) map[string]string {
 	if c.TelegramMessageThreadID < 0 || c.TelegramMessageThreadID > 999999999 {
 		fields["telegramMessageThreadId"] = "群组话题 ID 需为 0 到 999999999 的整数"
 	}
+	return fields
+}
 
-	if c.Enabled {
-		if c.Channel == ChannelTelegram {
-			if c.TelegramBotToken == "" {
-				fields["telegramBotToken"] = "启用 Telegram 推送前请填写 Bot Token"
-			}
-			if c.TelegramChatID == "" {
-				fields["telegramChatId"] = "启用 Telegram 推送前请填写通知对象 ID 或群组 ID"
-			}
-		}
+// ValidateForTest additionally requires both Telegram credentials.
+func ValidateForTest(c Config) map[string]string {
+	fields := Validate(c)
+	c = c.Normalize()
+	if c.TelegramBotToken == "" {
+		fields["telegramBotToken"] = "请先填写 Telegram Bot Token"
+	}
+	if c.TelegramChatID == "" {
+		fields["telegramChatId"] = "请先填写通知对象 ID 或群组 ID"
 	}
 	return fields
 }
@@ -236,7 +175,7 @@ func hasControl(s string) bool {
 // FirstFieldError returns a deterministic summary of validation failures.
 func FirstFieldError(fields map[string]string) string {
 	order := []string{
-		"enabled", "channel", "timeoutSeconds", "proxy",
+		"enabled", "timeoutSeconds", "proxy",
 		"telegramBotToken", "telegramChatId", "telegramApiBase",
 		"telegramParseMode", "telegramMessageThreadId",
 	}
@@ -266,19 +205,13 @@ func Last4(secret string) string {
 	return string(runes[len(runes)-4:])
 }
 
-type storedState struct {
-	Version   int    `json:"version"`
-	Config    Config `json:"config"`
-	UpdatedAt string `json:"updatedAt,omitempty"`
-}
-
 // ApplyValues merges host-pushed raw JSON values onto cur. The host normally
 // pushes the complete settings map (including schema defaults); partial maps
 // keep existing values. Unknown keys are ignored for forward compatibility.
 func ApplyValues(cur Config, values map[string]json.RawMessage) (Config, map[string]string) {
 	next := cur
 	fullPush := false
-	for _, key := range []string{"enabled", "channel", "timeoutSeconds"} {
+	for _, key := range []string{"enabled", "timeoutSeconds"} {
 		if _, ok := values[key]; ok {
 			fullPush = true
 			break
@@ -295,7 +228,7 @@ func ApplyValues(cur Config, values map[string]json.RawMessage) (Config, map[str
 			fields[key] = msg
 		}
 	}
-	decodeString := func(key string, raw json.RawMessage, dst *string, keepOnEmpty bool) {
+	decodeString := func(key string, raw json.RawMessage, dst *string) {
 		trimmed := strings.TrimSpace(string(raw))
 		if trimmed == "null" {
 			*dst = ""
@@ -304,9 +237,6 @@ func ApplyValues(cur Config, values map[string]json.RawMessage) (Config, map[str
 		var v string
 		if err := json.Unmarshal(raw, &v); err != nil {
 			setErr(key, "必须为字符串")
-			return
-		}
-		if strings.TrimSpace(v) == "" && keepOnEmpty {
 			return
 		}
 		*dst = v
@@ -341,15 +271,13 @@ func ApplyValues(cur Config, values map[string]json.RawMessage) (Config, map[str
 		switch key {
 		case "enabled":
 			decodeBool(key, raw, &next.Enabled)
-		case "channel":
-			decodeString(key, raw, &next.Channel, false)
 		case "timeoutSeconds":
 			decodeInt(key, raw, &next.TimeoutSeconds)
 			if next.TimeoutSeconds == 0 && strings.TrimSpace(string(raw)) == "null" {
 				next.TimeoutSeconds = DefaultTimeoutSeconds
 			}
 		case "proxy":
-			decodeString(key, raw, &next.Proxy, false)
+			decodeString(key, raw, &next.Proxy)
 		case "telegramBotToken":
 			trimmed := strings.TrimSpace(string(raw))
 			if trimmed == "null" {
@@ -367,11 +295,11 @@ func ApplyValues(cur Config, values map[string]json.RawMessage) (Config, map[str
 			}
 			next.TelegramBotToken = v
 		case "telegramChatId":
-			decodeString(key, raw, &next.TelegramChatID, false)
+			decodeString(key, raw, &next.TelegramChatID)
 		case "telegramApiBase":
-			decodeString(key, raw, &next.TelegramAPIBase, false)
+			decodeString(key, raw, &next.TelegramAPIBase)
 		case "telegramParseMode":
-			decodeString(key, raw, &next.TelegramParseMode, false)
+			decodeString(key, raw, &next.TelegramParseMode)
 		case "telegramMessageThreadId":
 			decodeInt(key, raw, &next.TelegramMessageThreadID)
 		case "telegramDisableNotification":

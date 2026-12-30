@@ -52,14 +52,7 @@
     P.setHidden(els.testResult, false);
   }
 
-  function channelLabel(channels, id) {
-    for (var i = 0; i < (channels || []).length; i++) {
-      if (channels[i].id === id) return channels[i].label + (channels[i].implemented ? '' : '（未实现）');
-    }
-    return textOr(id, '—');
-  }
-
-  function renderConfig(cfg, channels) {
+  function renderConfig(cfg) {
     cfg = cfg || {};
     if (cfg.enabled) {
       els.enabledBadge.textContent = '已启用';
@@ -68,7 +61,7 @@
       els.enabledBadge.textContent = '已关闭';
       els.enabledBadge.className = 'lp-chip';
     }
-    els.cfgChannel.textContent = channelLabel(channels, cfg.channel);
+    els.cfgChannel.textContent = 'Telegram';
     if (cfg.telegramTokenSet) {
       els.cfgToken.textContent = '已配置（末 4 位 ' + textOr(cfg.telegramTokenLast4, '——') + '）';
     } else {
@@ -116,7 +109,7 @@
     els.testBtn.disabled = true;
     return P.apiFetch('/notify/status?limit=100')
       .then(function (data) {
-        renderConfig(data.config, data.channels);
+        renderConfig(data.config);
         renderLogs(data.logs);
         els.testBtn.disabled = false;
       })

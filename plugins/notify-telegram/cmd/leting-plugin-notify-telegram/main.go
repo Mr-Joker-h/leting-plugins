@@ -1,4 +1,4 @@
-// Command leting-plugin-notify runs the Leting notification plugin process.
+// Command leting-plugin-notify-telegram runs the Leting Telegram notification plugin process.
 package main
 
 import (
@@ -19,9 +19,9 @@ import (
 	"syscall"
 	"time"
 
-	letingpluginnotify "github.com/Mr-Joker-h/leting-plugins/plugins/notify"
-	"github.com/Mr-Joker-h/leting-plugins/plugins/notify/internal/server"
-	"github.com/Mr-Joker-h/leting-plugins/plugins/notify/pluginapi"
+	letingpluginnotify "github.com/Mr-Joker-h/leting-plugins/plugins/notify-telegram"
+	"github.com/Mr-Joker-h/leting-plugins/plugins/notify-telegram/internal/server"
+	"github.com/Mr-Joker-h/leting-plugins/plugins/notify-telegram/pluginapi"
 )
 
 func envOr(key, fallback string) string {
@@ -69,7 +69,7 @@ func ensureWritableDir(dir string) error {
 func main() {
 	log.SetOutput(os.Stderr)
 	log.SetFlags(log.Ldate | log.Ltime | log.Lmicroseconds)
-	log.SetPrefix("[leting-plugin-notify] ")
+	log.SetPrefix("[leting-plugin-notify-telegram] ")
 
 	listenAddr := flag.String("listen", "127.0.0.1:0", "loopback listen address")
 	flag.Parse()

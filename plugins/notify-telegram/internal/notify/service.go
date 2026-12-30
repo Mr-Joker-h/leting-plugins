@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Mr-Joker-h/leting-plugins/plugins/notify/internal/config"
-	"github.com/Mr-Joker-h/leting-plugins/plugins/notify/internal/state"
+	"github.com/Mr-Joker-h/leting-plugins/plugins/notify-telegram/internal/config"
+	"github.com/Mr-Joker-h/leting-plugins/plugins/notify-telegram/internal/state"
 )
 
 const (
@@ -83,7 +83,7 @@ func NewService(st *state.Store, opts ServiceOptions) *Service {
 	channels := opts.Channels
 	if channels == nil {
 		channels = map[string]Channel{
-			config.ChannelTelegram: NewTelegram(),
+			config.ChannelID: NewTelegram(),
 		}
 	}
 	return &Service{
@@ -123,11 +123,6 @@ func (s *Service) Stop() {
 	case <-done:
 	case <-time.After(2 * time.Second):
 	}
-}
-
-// Channels returns the channel registry metadata.
-func (s *Service) Channels() []config.ChannelInfo {
-	return append([]config.ChannelInfo(nil), config.Channels...)
 }
 
 func fallbackEventID(ev NotificationEvent) string {
@@ -171,7 +166,7 @@ func (s *Service) HandleNotificationEvent(eventID string, ev NotificationEvent) 
 		s.recordSkip(eventID, ev, cfg, reason)
 		return EventOutcome{Skipped: true, Reason: reason}, nil
 	}
-	msg := BuildMessage(cfg, ev)
+	msg := BuildMessage(ev)
 	msg.EventID = eventID
 	item := queuedDelivery{eventID: eventID, cfg: cfg, msg: msg, ev: ev}
 	select {
@@ -200,7 +195,7 @@ func (s *Service) recordSkip(eventID string, ev NotificationEvent, cfg config.Co
 		Kind:     ev.Kind,
 		Title:    logTitle(ev.Title),
 		Audience: NormalizeAudience(ev),
-		Channel:  cfg.Channel,
+		Channel:  config.ChannelID,
 		Status:   "skipped",
 		Error:    SkipReasonText(reason),
 	})
@@ -218,17 +213,17 @@ func (s *Service) loop(ctx context.Context) {
 }
 
 func (s *Service) deliver(ctx context.Context, item queuedDelivery) {
-	ch := s.channels[item.cfg.Channel]
+	ch := s.channels[config.ChannelID]
 	if ch == nil {
 		_, _ = s.st.AppendLog(state.DeliveryLog{
 			EventID:  item.eventID,
 			Kind:     item.msg.Kind,
 			Title:    logTitle(item.msg.Title),
 			Audience: item.msg.Audience,
-			Channel:  item.cfg.Channel,
+			Channel:  config.ChannelID,
 			Status:   "failed",
 			Attempts: 0,
-			Error:    "当前通知渠道尚未实现",
+			Error:    "Telegram 渠道尚未初始化",
 		})
 		return
 	}
@@ -265,7 +260,7 @@ func (s *Service) deliver(ctx context.Context, item queuedDelivery) {
 				Kind:      item.msg.Kind,
 				Title:     logTitle(item.msg.Title),
 				Audience:  item.msg.Audience,
-				Channel:   item.cfg.Channel,
+				Channel:   config.ChannelID,
 				Status:    "sent",
 				Attempts:  attempts,
 				MessageID: res.MessageID,
@@ -286,7 +281,7 @@ func (s *Service) deliver(ctx context.Context, item queuedDelivery) {
 		Kind:     item.msg.Kind,
 		Title:    logTitle(item.msg.Title),
 		Audience: item.msg.Audience,
-		Channel:  item.cfg.Channel,
+		Channel:  config.ChannelID,
 		Status:   "failed",
 		Attempts: attempts,
 		Error:    msg,
@@ -310,14 +305,12 @@ func (s *Service) TestSend(ctx context.Context, title, content string) (SendResu
 		ctx = context.Background()
 	}
 	cfg := s.st.Config()
-	testCfg := cfg
-	testCfg.Enabled = true
-	if fields := config.Validate(testCfg); len(fields) > 0 {
+	if fields := config.ValidateForTest(cfg); len(fields) > 0 {
 		return SendResult{}, &ConfigError{Fields: fields}
 	}
-	ch := s.channels[testCfg.Channel]
+	ch := s.channels[config.ChannelID]
 	if ch == nil {
-		return SendResult{}, &SendError{Message: "当前通知渠道尚未实现"}
+		return SendResult{}, &SendError{Message: "Telegram 渠道尚未初始化"}
 	}
 	title = strings.TrimSpace(title)
 	content = strings.TrimSpace(content)
@@ -328,12 +321,12 @@ func (s *Service) TestSend(ctx context.Context, title, content string) (SendResu
 		content = "这是一条来自乐听通知插件的测试消息。"
 	}
 	msg := Message{Kind: "test", Title: title, Content: content, Audience: "admin"}
-	res, err := ch.Send(ctx, testCfg, msg)
+	res, err := ch.Send(ctx, cfg, msg)
 	entry := state.DeliveryLog{
 		Kind:      "test",
 		Title:     logTitle(title),
 		Audience:  "admin",
-		Channel:   testCfg.Channel,
+		Channel:   config.ChannelID,
 		Status:    "sent",
 		Attempts:  1,
 		Test:      true,
@@ -341,7 +334,7 @@ func (s *Service) TestSend(ctx context.Context, title, content string) (SendResu
 	}
 	if err != nil {
 		entry.Status = "failed"
-		entry.Error = sanitizeError(err.Error(), testCfg)
+		entry.Error = sanitizeError(err.Error(), cfg)
 	}
 	_, _ = s.st.AppendLog(entry)
 	return res, err

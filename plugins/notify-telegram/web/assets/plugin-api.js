@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var DEFAULT_PID = 'com.leting.notify';
+  var DEFAULT_PID = 'com.leting.notify.telegram';
 
   function parseHash() {
     var raw = String(location.hash || '').replace(/^#/, '');

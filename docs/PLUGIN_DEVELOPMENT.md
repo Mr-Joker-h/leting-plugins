@@ -6,7 +6,7 @@
 
 - **刮削插件**（`capabilities: ["scraper"]`）：提供数据源、候选搜索、平台凭据、自动刮削、Cookie 保活等。
 - **AI 插件**（`capabilities: ["ai"]`）：提供 AI 配置、分类建议、人物分析、候选排序与用量统计。
-- **通知插件**（`capabilities: ["notify"]`）：订阅 `notification.created` 事件，将站内通知推送到 Telegram、飞书、企业微信、钉钉等外部渠道；消息接收人、通知类型过滤、站点地址等通用设置统一放在宿主通知中心，插件仅配置自身必需的渠道凭据与目标。
+- **通知插件**（`capabilities: ["notify"]`，单渠道）：每个插件只实现一个推送渠道并声明 `provides: ["notify.channel.<渠道标识>"]`（例如 `com.leting.notify.telegram` 提供 `notify.channel.telegram`），订阅 `notification.created` 事件。插件只配置自身必需字段；消息接收人、通知类型过滤、站点地址以及启用哪些通知渠道由宿主通知中心统一设置（从已安装的通知插件中勾选）。其他渠道由其他独立通知插件实现。
 
 配套资源：
 
@@ -426,7 +426,7 @@ Bridge 支持可选的 `X-Leting-Acting-User-Id: <用户ID>` 请求头：
 
 要求：
 
-- 消息接收人、通知类型过滤、站点访问地址等跨插件通用设置由宿主「通知中心 → 通知设置」统一维护（`GET/PUT /api/notifications/settings`，仅管理员），宿主在派发 `notification.created` 前完成过滤；通知插件配置中只保留自身必需的渠道凭据、目标地址与插件开关，不要重复定义通用字段。
+- 消息接收人、通知类型过滤、站点访问地址与启用的通知渠道由宿主「通知中心 → 通知设置」统一维护（`GET/PUT /api/notifications/settings`，仅管理员）；`GET /api/notifications/channels` 返回已安装且启用的通知插件渠道供勾选。宿主在派发 `notification.created` 前完成过滤并按勾选的插件 ID 定向发送；通知插件配置中只保留自身必需的单渠道凭据、目标地址与插件开关，不要重复定义通用字段。
 - 插件必须按 `eventId`/实体 ID **幂等**处理事件（重试可能重复投递）。
 - 事件处理是系统上下文，回调 Bridge 不要携带 `X-Leting-Acting-User-Id`。
 - 自动刮削类插件建议为有声书/文字小说分别提供“开启自动刮削（定时）”和“扫描入库后自动刮削”两个独立开关，并在事件到来时仅当对应 kind 的开关开启才入队。
