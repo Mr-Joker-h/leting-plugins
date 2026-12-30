@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-30T08:20:48Z",
+  "generatedAt": "2026-12-30T08:54:02Z",
   "plugins": [
     {
       "id": "com.leting.metadata.googlebooks",
@@ -230,7 +230,7 @@
     {
       "id": "com.leting.notify.telegram",
       "name": "Telegram 推送",
-      "summary": "乐听 Telegram 推送通知插件：按宿主通知中心统一设置的消息接收人、通知类型过滤与已启用渠道，将站内通知通过 Telegram Bot 推送到指定用户或群组",
+      "summary": "乐听 Telegram 推送通知插件：订阅宿主 notification.created 事件，将站内通知通过 Telegram Bot 推送到指定用户或群组。消息接收人、通知类型过滤、站点地址以及在通知中心勾选启用的通知渠道由宿主统一设置；插件仅配置 Telegram 必需项。",
       "description": "乐听 Telegram 推送通知插件：订阅宿主 notification.created 事件，将站内通知通过 Telegram Bot 推送到指定用户或群组。消息接收人、通知类型过滤、站点地址以及在通知中心勾选启用的通知渠道由宿主统一设置；插件仅配置 Telegram 必需项。",
       "author": "Mr-Joker-h",
       "homepage": "https://github.com/Mr-Joker-h/leting-plugins/tree/main/plugins/notify-telegram",
@@ -244,7 +244,32 @@
       "capabilities": [
         "notify"
       ],
-      "versions": []
+      "versions": [
+        {
+          "version": "1.0.0",
+          "minHostVersion": "0.20.0",
+          "apiVersion": 1,
+          "releasedAt": "2026-12-30T08:54:02Z",
+          "notes": "Telegram 推送 notify-telegram-v1.0.0",
+          "assets": {
+            "linux/amd64": {
+              "url": "https://github.com/Mr-Joker-h/leting-plugins/releases/download/notify-telegram-v1.0.0/leting-plugin-notify-telegram_1.0.0_linux_amd64.tar.gz",
+              "size": 3233406,
+              "sha256": "e96697de12f8b15a9c1164c86e15e15d0d7727e51e9b21f3853c0f53788d102d"
+            },
+            "linux/arm64": {
+              "url": "https://github.com/Mr-Joker-h/leting-plugins/releases/download/notify-telegram-v1.0.0/leting-plugin-notify-telegram_1.0.0_linux_arm64.tar.gz",
+              "size": 2904759,
+              "sha256": "da42110fec39c18881355dff808a444ae1bb5c0903d300f5cf85ea61e68ef4fb"
+            },
+            "windows/amd64": {
+              "url": "https://github.com/Mr-Joker-h/leting-plugins/releases/download/notify-telegram-v1.0.0/leting-plugin-notify-telegram_1.0.0_windows_amd64.tar.gz",
+              "size": 3306336,
+              "sha256": "68a597b8ba24bd579f8b2b9fb38661228b9378076e7fa95f4751b32bf5bd76d0"
+            }
+          }
+        }
+      ]
     }
   ]
 }
